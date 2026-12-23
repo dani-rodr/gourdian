@@ -1352,14 +1352,19 @@
         "hard_support"
       ],
       "when": {
-        "type": "schedule",
-        "first": 370
+        "type": "change"
       },
       "match": "all",
       "if": [
         {
-          "field": "alive",
-          "op": "true"
+          "field": "level",
+          "op": "ge",
+          "num": 5
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 720
         },
         {
           "field": "lane_enemy",
@@ -1371,8 +1376,9 @@
         "text": "Axe may be close to 6, check. Culling Blade: don't let your carry fight him at low health",
         "speech": "Axe near six. Don't fight at low health.",
         "severity": "warn",
-        "ask": "Level 6 is close. What changes in this lane once ultimates are ready, and should I fight before that or give space?"
-      }
+        "ask": "I just reached level 5, so level 6 is next. What changes once ultimates are ready, and should I fight before that or give space?"
+      },
+      "once": true
     },
     {
       "id": "custom-lane-six-legion_commander",
@@ -1384,14 +1390,19 @@
         "hard_support"
       ],
       "when": {
-        "type": "schedule",
-        "first": 370
+        "type": "change"
       },
       "match": "all",
       "if": [
         {
-          "field": "alive",
-          "op": "true"
+          "field": "level",
+          "op": "ge",
+          "num": 5
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 720
         },
         {
           "field": "lane_enemy",
@@ -1403,8 +1414,9 @@
         "text": "Legion Commander may be close to 6, check. Duel: keep your save or disable ready for whoever she takes",
         "speech": "Legion near six. Be ready to save your carry.",
         "severity": "warn",
-        "ask": "Level 6 is close. What changes in this lane once ultimates are ready, and should I fight before that or give space?"
-      }
+        "ask": "I just reached level 5, so level 6 is next. What changes once ultimates are ready, and should I fight before that or give space?"
+      },
+      "once": true
     },
     {
       "id": "custom-lane-six-tidehunter",
@@ -1416,14 +1428,19 @@
         "hard_support"
       ],
       "when": {
-        "type": "schedule",
-        "first": 370
+        "type": "change"
       },
       "match": "all",
       "if": [
         {
-          "field": "alive",
-          "op": "true"
+          "field": "level",
+          "op": "ge",
+          "num": 5
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 720
         },
         {
           "field": "lane_enemy",
@@ -1435,8 +1452,9 @@
         "text": "Tidehunter may be close to 6, check. Ravage: don't stand next to your carry",
         "speech": "Tide near six. Split from your carry.",
         "severity": "warn",
-        "ask": "Level 6 is close. What changes in this lane once ultimates are ready, and should I fight before that or give space?"
-      }
+        "ask": "I just reached level 5, so level 6 is next. What changes once ultimates are ready, and should I fight before that or give space?"
+      },
+      "once": true
     },
     {
       "id": "custom-lane-six-slardar",
@@ -1448,14 +1466,19 @@
         "hard_support"
       ],
       "when": {
-        "type": "schedule",
-        "first": 370
+        "type": "change"
       },
       "match": "all",
       "if": [
         {
-          "field": "alive",
-          "op": "true"
+          "field": "level",
+          "op": "ge",
+          "num": 5
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 720
         },
         {
           "field": "lane_enemy",
@@ -1467,8 +1490,9 @@
         "text": "Slardar may be close to 6, check. Corrosive Haze: he hits much harder and you can't hide. Give space",
         "speech": "Slardar near six. Give him space.",
         "severity": "warn",
-        "ask": "Level 6 is close. What changes in this lane once ultimates are ready, and should I fight before that or give space?"
-      }
+        "ask": "I just reached level 5, so level 6 is next. What changes once ultimates are ready, and should I fight before that or give space?"
+      },
+      "once": true
     },
     {
       "id": "custom-lane-six-mars",
@@ -1480,14 +1504,19 @@
         "hard_support"
       ],
       "when": {
-        "type": "schedule",
-        "first": 370
+        "type": "change"
       },
       "match": "all",
       "if": [
         {
-          "field": "alive",
-          "op": "true"
+          "field": "level",
+          "op": "ge",
+          "num": 5
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 720
         },
         {
           "field": "lane_enemy",
@@ -1499,8 +1528,9 @@
         "text": "Mars may be close to 6, check. Arena of Blood: stay outside it so you can still cast in",
         "speech": "Mars near six. Stay outside the arena.",
         "severity": "warn",
-        "ask": "Level 6 is close. What changes in this lane once ultimates are ready, and should I fight before that or give space?"
-      }
+        "ask": "I just reached level 5, so level 6 is next. What changes once ultimates are ready, and should I fight before that or give space?"
+      },
+      "once": true
     },
     {
       "id": "custom-lane-six-sand_king",
@@ -1512,14 +1542,19 @@
         "hard_support"
       ],
       "when": {
-        "type": "schedule",
-        "first": 370
+        "type": "change"
       },
       "match": "all",
       "if": [
         {
-          "field": "alive",
-          "op": "true"
+          "field": "level",
+          "op": "ge",
+          "num": 5
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 720
         },
         {
           "field": "lane_enemy",
@@ -1531,8 +1566,9 @@
         "text": "Sand King may be close to 6, check. Epicenter: keep a spell ready to interrupt or leave early",
         "speech": "Sand King near six. Save your disable.",
         "severity": "warn",
-        "ask": "Level 6 is close. What changes in this lane once ultimates are ready, and should I fight before that or give space?"
-      }
+        "ask": "I just reached level 5, so level 6 is next. What changes once ultimates are ready, and should I fight before that or give space?"
+      },
+      "once": true
     },
     {
       "id": "custom-lane-six-pudge",
@@ -1544,14 +1580,19 @@
         "hard_support"
       ],
       "when": {
-        "type": "schedule",
-        "first": 370
+        "type": "change"
       },
       "match": "all",
       "if": [
         {
-          "field": "alive",
-          "op": "true"
+          "field": "level",
+          "op": "ge",
+          "num": 5
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 720
         },
         {
           "field": "lane_enemy",
@@ -1563,12 +1604,13 @@
         "text": "Pudge may be close to 6, check. Dismember: hook is now a kill. Stay behind creeps",
         "speech": "Pudge near six. Stay behind creeps.",
         "severity": "warn",
-        "ask": "Level 6 is close. What changes in this lane once ultimates are ready, and should I fight before that or give space?"
-      }
+        "ask": "I just reached level 5, so level 6 is next. What changes once ultimates are ready, and should I fight before that or give space?"
+      },
+      "once": true
     },
     {
       "id": "custom-lane-six2",
-      "name": "Lane 6:10 level 6",
+      "name": "Level 5: ultimates are next",
       "enabled": true,
       "category": "focus",
       "roles": [
@@ -1576,14 +1618,19 @@
         "hard_support"
       ],
       "when": {
-        "type": "schedule",
-        "first": 370
+        "type": "change"
       },
       "match": "all",
       "if": [
         {
-          "field": "alive",
-          "op": "true"
+          "field": "level",
+          "op": "ge",
+          "num": 5
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 720
         },
         {
           "field": "lane_enemy",
@@ -1622,11 +1669,12 @@
         }
       ],
       "then": {
-        "text": "Someone is close to 6. Back off unless you can kill him first, because his ultimate changes every trade",
-        "speech": "Someone's near six. Back off unless you can kill first.",
+        "text": "Ultimates come next level. Back off unless you can kill him first, because his ultimate changes every trade",
+        "speech": "Ultimates are next. Back off unless you can kill first.",
         "severity": "info",
-        "ask": "Level 6 is close. What changes in this lane once ultimates are ready, and should I fight before that or give space?"
-      }
+        "ask": "I just reached level 5, so level 6 is next. What changes once ultimates are ready, and should I fight before that or give space?"
+      },
+      "once": true
     },
     {
       "id": "custom-lane-leave",
@@ -2293,6 +2341,11 @@
           "field": "clock",
           "op": "ge",
           "num": 600
+        },
+        {
+          "field": "deaths",
+          "op": "le",
+          "num": 4
         }
       ],
       "then": {
@@ -2300,9 +2353,40 @@
         "speech": "While you're dead, check their items, and who's missing.",
         "severity": "info",
         "ask": "I just died. What should I do differently in the next two minutes, and which item should I finish next?"
+      }
+    },
+    {
+      "id": "custom-lane-again",
+      "name": "You keep dying",
+      "enabled": true,
+      "category": "survival",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "event",
+        "event": "died"
       },
-      "cooldown": 240,
-      "max": 4
+      "match": "all",
+      "if": [
+        {
+          "field": "clock",
+          "op": "ge",
+          "num": 600
+        },
+        {
+          "field": "deaths",
+          "op": "ge",
+          "num": 6
+        }
+      ],
+      "then": {
+        "text": "Death {deaths}. The coach is looking for what your deaths have in common",
+        "severity": "info",
+        "silent": true,
+        "ask": "I died again. Look at where and how each of my deaths happened: what do they have in common, and what is one rule I should follow until the next objective?"
+      }
     },
     {
       "id": "custom-lane-q-obj",
