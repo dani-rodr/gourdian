@@ -1,0 +1,62 @@
+name: Windows build
+
+# Builds the Windows installer and exe for trying a branch out, with no release and no
+# signature. The files are at the bottom of the run's page, under Artifacts.
+on:
+  workflow_dispatch:
+  push:
+    branches: [live-coach]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make test
+      - run: make lint
+      - run: make winres windows
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gourdian-exe
+          path: bin/gourdian.exe
+          if-no-files-found: error
+
+  installer:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - uses: actions/download-artifact@v8
+        with:
+          name: gourdian-exe
+          path: bin
+      - name: Build the installer
+        shell: powershell
+        run: |
+          function Find-Iscc { Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 }
+          $iscc = Find-Iscc
+          if (-not $iscc) { choco install innosetup --no-progress -y; $iscc = Find-Iscc }
+          if (-not $iscc) { throw 'ISCC.exe not found after installing Inno Setup' }
+          $version = (Get-Content VERSION -Raw).Trim()
+          $stage = Join-Path $env:RUNNER_TEMP 'stage'
+          New-Item -ItemType Directory -Force $stage, dist | Out-Null
+          Copy-Item bin\gourdian.exe (Join-Path $stage 'Gourdian.exe')
+          Copy-Item installer\Gourdian.iss, installer\sign.ps1, installer\README.txt, installer\icon.ico, installer\wizard*.bmp, LICENSE, THIRD_PARTY_NOTICES.txt $stage
+          & $iscc.FullName /Q "/DAppVersion=$version" "/DNumVersion=$($version.Split('-')[0])" /DUnsigned (Join-Path $stage 'Gourdian.iss')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $stage "Gourdian-Setup-$version.exe") dist\
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gourdian-installer
+          path: dist/Gourdian-Setup-*.exe
+          if-no-files-found: error
