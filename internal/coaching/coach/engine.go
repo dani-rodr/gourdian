@@ -507,9 +507,10 @@ type match struct {
 	since  map[string]int
 	events map[string]bool
 
-	lhAt       map[string]int
-	deaths     []int
-	deathKinds map[string]int
+	lhAt        map[string]int
+	deaths      []int
+	deathScenes []string // where each of deaths happened, "" when unknown
+	deathKinds  map[string]int
 	// unreliable is the unreliable gold the last time the hero had health. Dota can take the
 	// death's share an update before it reports the hero dead.
 	unreliable int
@@ -591,6 +592,7 @@ func (m *match) observe(s, prev *gsi.State, t dota.Timings) {
 	}
 	if prev != nil && died(prev, s) {
 		m.deaths = append(m.deaths, clock)
+		m.deathScenes = append(m.deathScenes, deathScene(s))
 		for _, kind := range deathKinds(prev, s, m.unreliable) {
 			m.deathKinds[kind]++
 		}

@@ -26,6 +26,11 @@ type MatchFacts struct {
 	Map *MapFacts
 	// LaneEnemies are the enemies the player has been laning against, by Dota's name for them.
 	LaneEnemies []string
+	// LanePartner is the ally sharing the player's lane, by the same names, and OwnLane is where
+	// their position usually lanes.
+	LanePartner, OwnLane string
+	// DeathScenes says where each of Deaths happened, "" when unknown.
+	DeathScenes []string
 }
 
 type AbilityFact struct {
@@ -69,6 +74,8 @@ func (e *Engine) Facts(role string) MatchFacts {
 	}
 	f.Map = mapFacts(s)
 	f.LaneEnemies = m.foes.names()
+	f.LanePartner, f.OwnLane = m.foes.partner(), ownLane(role, s.Player.TeamName)
+	f.DeathScenes = slices.Clone(m.deathScenes)
 	f.Abilities = abilityFacts(s)
 	f.SkillPoints = m.skills.spare()
 	for _, it := range s.ItemsIn(gsi.Inventory, gsi.Backpack) {

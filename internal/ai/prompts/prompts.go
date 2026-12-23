@@ -282,6 +282,13 @@ func Prompt(in Input) string {
 	if len(in.EnemyItems) > 0 {
 		w.line("Enemy items the player has noted: %s.", strings.Join(in.EnemyItems, "; "))
 	}
+	// Before the lanes meet, the usual lane is all there is to go on; later it is old news.
+	if f.OwnLane != "" && s.Clock < 600 {
+		w.line("The player's position usually lanes %s. The enemies there are usually their %s.", f.OwnLane, facing(in.Role))
+	}
+	if f.LanePartner != "" && s.Clock < 900 {
+		w.line("The ally sharing the player's lane: %s.", f.LanePartner)
+	}
 	if len(f.LaneEnemies) > 0 {
 		w.line("Enemies the player has been laning against: %s.", strings.Join(f.LaneEnemies, ", "))
 	}
@@ -322,10 +329,14 @@ func Prompt(in Input) string {
 	}
 	if len(f.Deaths) > 0 {
 		var at []string
-		for _, d := range f.Deaths {
-			at = append(at, dota.Clock(d))
+		for i, d := range f.Deaths {
+			line := dota.Clock(d)
+			if i < len(f.DeathScenes) && f.DeathScenes[i] != "" {
+				line += " (" + f.DeathScenes[i] + ")"
+			}
+			at = append(at, line)
 		}
-		w.line("Died at: %s.", strings.Join(at, ", "))
+		w.line("Died at: %s.", strings.Join(at, "; "))
 	}
 	if p := s.Pace; p != nil {
 		w.line("Last-hit pace: expected %d by now; target %d by %s.", p.Expected, p.Target, p.Checkpoint)
@@ -460,6 +471,17 @@ func (w *writer) mapFacts(m *coach.MapFacts) {
 	if len(waves) > 0 {
 		w.line("The front of the player's creeps: %s.", strings.Join(waves, "; "))
 	}
+}
+
+// facing is which enemy positions a position usually lanes against.
+func facing(role string) string {
+	switch role {
+	case dota.Mid:
+		return "middle hero"
+	case dota.Offlane, dota.SoftSupport:
+		return "carry and hard support"
+	}
+	return "offlaner and soft support"
 }
 
 // howFar puts map units into words, which the coach can say aloud. An ally in reach can help

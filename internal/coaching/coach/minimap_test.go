@@ -104,6 +104,8 @@ func TestLaneFoesAreTheEnemiesWhoStay(t *testing.T) {
 		"a": {XPos: -6300, YPos: 3500, Team: 3, UnitName: "npc_dota_hero_visage"},
 		"b": {XPos: 6000, YPos: -6000, Team: 3, UnitName: "npc_dota_hero_pudge"},
 	}
+	s.Minimap["d"] = gsi.Blip{XPos: -6000, YPos: 3000, Team: 2, UnitName: "npc_dota_hero_juggernaut"}
+	s.Minimap["e"] = gsi.Blip{XPos: -6400, YPos: 2700, Team: 2, UnitName: "npc_dota_hero_lich"}
 	var l laneFoes
 	for clock := 20; clock < 60; clock++ {
 		s.Map.ClockTime = clock
@@ -119,7 +121,32 @@ func TestLaneFoesAreTheEnemiesWhoStay(t *testing.T) {
 	if got := l.names(); len(got) != 1 || got[0] != "npc_dota_hero_visage" || !l.has("visage") {
 		t.Errorf("lane enemies = %v, want only the one who stayed", got)
 	}
+	if l.partner() != "npc_dota_hero_juggernaut" {
+		t.Errorf("partner = %q, want the ally beside them and not the player", l.partner())
+	}
 	if l.seen["npc_dota_hero_visage"] != 40 {
 		t.Errorf("seen for %d seconds, want 40", l.seen["npc_dota_hero_visage"])
+	}
+}
+
+func TestOwnLaneDependsOnTheSide(t *testing.T) {
+	for _, c := range []struct{ role, team, want string }{
+		{"hard_support", "dire", "top lane, their safe lane"}, {"hard_support", "radiant", "bottom lane, their safe lane"},
+		{"soft_support", "dire", "bottom lane, their off lane"}, {"mid", "dire", "middle lane"},
+	} {
+		if got := ownLane(c.role, c.team); got != c.want {
+			t.Errorf("%s on %s = %q, want %q", c.role, c.team, got, c.want)
+		}
+	}
+}
+
+func TestDeathsRememberTheirScene(t *testing.T) {
+	s := feed(t, minimapFeed)
+	if got := deathScene(s); got != "top lane, on the player's own half, 1 allies and 0 visible enemies near" {
+		t.Errorf("scene = %q", got)
+	}
+	s.Minimap = nil
+	if got := deathScene(s); got != "" {
+		t.Errorf("without a minimap the scene is unknown, got %q", got)
 	}
 }

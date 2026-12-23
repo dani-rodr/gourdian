@@ -2,9 +2,11 @@ package coach
 
 import (
 	"cmp"
+	"fmt"
 	"math"
 	"slices"
 
+	"gourdian/internal/game/dota"
 	"gourdian/internal/game/gsi"
 )
 
@@ -156,9 +158,11 @@ const (
 	foeUntil   = 300
 )
 
-// laneFoes works out who the player is laning against from who the minimap shows beside them.
+// laneFoes works out who the player is laning against, and with, from who the minimap shows
+// beside them.
 type laneFoes struct {
-	seen map[string]int // game seconds in the player's lane, by Dota's hero name
+	seen map[string]int // enemies' game seconds in the player's lane, by Dota's hero name
+	with map[string]int // the same for allies
 	at   int
 }
 
@@ -173,19 +177,37 @@ func (l *laneFoes) observe(s *gsi.State) {
 	if lane == "" || team == 0 {
 		return
 	}
-	here := map[string]bool{}
+	foes, allies := map[string]bool{}, map[string]bool{}
 	for _, b := range s.Minimap {
 		near := math.Hypot(float64(b.XPos-s.Hero.XPos), float64(b.YPos-s.Hero.YPos)) <= foeRange
-		if b.Hero() && b.Team != team && near && laneOf(b.XPos, b.YPos) == lane {
-			here[b.UnitName] = true
+		switch {
+		case !b.Hero() || !near || laneOf(b.XPos, b.YPos) != lane:
+		case b.Team != team:
+			foes[b.UnitName] = true
+		case b.UnitName != s.Hero.Name:
+			allies[b.UnitName] = true
 		}
 	}
 	if l.seen == nil {
-		l.seen = map[string]int{}
+		l.seen, l.with = map[string]int{}, map[string]int{}
 	}
-	for name := range here {
+	for name := range foes {
 		l.seen[name]++
 	}
+	for name := range allies {
+		l.with[name]++
+	}
+}
+
+// partner is the ally who has shared the player's lane the longest, or "" when nobody has.
+func (l *laneFoes) partner() string {
+	best := ""
+	for name, n := range l.with {
+		if n >= foeSeconds && (best == "" || n > l.with[best] || n == l.with[best] && name < best) {
+			best = name
+		}
+	}
+	return best
 }
 
 // names are the enemies laning against the player, the most seen first.
@@ -201,3 +223,43 @@ func (l *laneFoes) names() []string {
 }
 
 func (l *laneFoes) has(hero string) bool { return l.seen["npc_dota_hero_"+hero] >= foeSeconds }
+
+// ownLane is where a position usually lanes: Dota keeps each side's safe lane on the same side
+// of the map every game. It is "" for a position that has no lane to itself.
+func ownLane(role, team string) string {
+	radiant := team == "radiant"
+	switch role {
+	case dota.Mid:
+		return "middle lane"
+	case dota.Carry, dota.HardSupport:
+		if radiant {
+			return "bottom lane, their safe lane"
+		}
+		return "top lane, their safe lane"
+	case dota.Offlane, dota.SoftSupport:
+		if radiant {
+			return "top lane, their off lane"
+		}
+		return "bottom lane, their off lane"
+	}
+	return ""
+}
+
+// deathScene says where a death happened and who was around, so the coach can see a pattern
+// in several of them. It is "" when Dota sent no minimap.
+func deathScene(s *gsi.State) string {
+	f := mapFacts(s)
+	if f == nil {
+		return ""
+	}
+	count := func(list []MapHero) int {
+		n := 0
+		for _, h := range list {
+			if h.Distance <= aloneRange {
+				n++
+			}
+		}
+		return n
+	}
+	return fmt.Sprintf("%s, %d allies and %d visible enemies near", f.Zone, count(f.Allies), count(f.Enemies))
+}

@@ -204,7 +204,7 @@ func TestPromptCarriesTheMatchFacts(t *testing.T) {
 		Tips: []coach.Tip{{Rule: "no_tp", Clock: 800, Text: "No TP scroll"}, {Rule: "ai", Clock: 600, Text: "Farm the mid wave"}},
 	}
 	p := Prompt(in)
-	for _, want := range []string{"mid game", "Kills: the player's team 12, the enemy 20.", "lost: mid tier 1 tower", "Died at: 8:03, 10:44.",
+	for _, want := range []string{"mid game", "Kills: the player's team 12, the enemy 20.", "lost: mid tier 1 tower", "Died at: 8:03; 10:44.",
 		"Ball Lightning level 2, ready, ultimate", "Electric Vortex level 1, on cooldown 8s", "Stash: empty.", "doesn't carry the Aegis",
 		"Toward Aghanim's Scepter the player has Point Booster, Ogre Axe, Staff of Wizardry; missing Blade of Alacrity (1000g); 1000g to finish.",
 		"alerts in the last 5 minutes, don't repeat them: [13:20] No TP scroll", "Your earlier advice this match, don't repeat it unless something changed: [10:00] Farm the mid wave"} {
