@@ -1,0 +1,2901 @@
+{
+  "overrides": {
+    "power_runes": {
+      "roles": [
+        "mid",
+        "soft_support",
+        "hard_support"
+      ]
+    },
+    "stack": {
+      "spec": {
+        "id": "stack",
+        "name": "Camp stacking",
+        "enabled": true,
+        "category": "timing",
+        "roles": [
+          "soft_support",
+          "hard_support"
+        ],
+        "when": {
+          "type": "schedule",
+          "first": 533,
+          "every": 120,
+          "until": 1793,
+          "lead": 22
+        },
+        "match": "all",
+        "if": [
+          {
+            "field": "alive",
+            "op": "true"
+          }
+        ],
+        "then": {
+          "text": "Stack a camp: pull at {at}",
+          "speech": "Stack a camp",
+          "severity": "info"
+        },
+        "max": 6
+      }
+    }
+  },
+  "custom": [
+    {
+      "id": "custom-lane-start-stick",
+      "name": "Start: Magic Stick lane",
+      "enabled": true,
+      "category": "items",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -80
+      },
+      "match": "any",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "bristleback"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "batrider"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "zuus"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "ember_spirit"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "phantom_assassin"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "shadow_demon"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "ringmaster"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "skywrath_mage"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "viper"
+        }
+      ],
+      "then": {
+        "text": "They have a hero who spams spells. Magic Stick first: it is cheap and fills fast here. Finish Wand after Tranquil Boots, around 7 minutes, because early gold is better spent on regen",
+        "speech": "They spam spells. Start with stick, and finish wand later.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-smoke0",
+      "name": "First rune",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -70
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Walk to the 0:00 rune with your team, then be in lane by 0:30. Extra gold there buys your next regen",
+        "speech": "Go to the first rune with your team, then lane by thirty seconds.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-start-std",
+      "name": "Start: standard items",
+      "enabled": true,
+      "category": "items",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -80
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "bristleback"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "batrider"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "zuus"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "ember_spirit"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "phantom_assassin"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "shadow_demon"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "ringmaster"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "skywrath_mage"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "viper"
+        }
+      ],
+      "then": {
+        "text": "Standard start: Blood Grenade, Tango, Sentry, Magic Stick, Branch, Mango. You need regen to trade and a Sentry to protect your pull",
+        "speech": "Start with grenade, tango, sentry, and stick. Regen wins the lane.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-plan-axe",
+      "name": "Lane plan: Axe",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "axe"
+        }
+      ],
+      "then": {
+        "text": "Axe lane: FARM. He wants you inside the creep wave. Hit from maximum range, and never fight in the wave",
+        "speech": "Axe: farm lane. Stay out of the wave.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-legion_commander",
+      "name": "Lane plan: Legion Commander",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "legion_commander"
+        }
+      ],
+      "then": {
+        "text": "Legion Commander lane: FARM. She heals in long trades. Frost Blast, two hits, then back off",
+        "speech": "Legion: farm lane. Short trades only.",
+        "severity": "warn"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-plan-tidehunter",
+      "name": "Lane plan: Tidehunter",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "tidehunter"
+        }
+      ],
+      "then": {
+        "text": "Tidehunter lane: FARM. Hard to kill early. Don't burn all your mana on him, win with pulls",
+        "speech": "Tide: farm lane. Win with pulls.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-slardar",
+      "name": "Lane plan: Slardar",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "slardar"
+        }
+      ],
+      "then": {
+        "text": "Slardar lane: SURVIVE. Stay out of Slithereen Crush range. Hit back while it's on cooldown",
+        "speech": "Slardar: survive. Hit when Crush is down.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-mars",
+      "name": "Lane plan: Mars",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "mars"
+        }
+      ],
+      "then": {
+        "text": "Mars lane: FARM. His Spear pins you to trees. Don't stand with a tree behind you",
+        "speech": "Mars: farm lane. No trees behind you.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-sand_king",
+      "name": "Lane plan: Sand King",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "sand_king"
+        }
+      ],
+      "then": {
+        "text": "Sand King lane: FARM. Don't stand in line with your carry, or Burrowstrike hits both",
+        "speech": "Sand King: farm lane. Don't line up.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-pudge",
+      "name": "Lane plan: Pudge",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "pudge"
+        }
+      ],
+      "then": {
+        "text": "Pudge lane: KILL. Stay behind creeps. When Hook misses, go on him together",
+        "speech": "Pudge: punish every missed hook.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-bristleback",
+      "name": "Lane plan: Bristleback",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "bristleback"
+        }
+      ],
+      "then": {
+        "text": "Bristleback lane: SURVIVE. Don't hit his back. Short trades, then leave so the Quill stacks fade.",
+        "speech": "Bristleback: survive. Short trades only.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-centaur",
+      "name": "Lane plan: Centaur",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "centaur"
+        }
+      ],
+      "then": {
+        "text": "Centaur lane: FARM. Stay out of Hoof Stomp range. Double Edge hurts him too, so hit him after it",
+        "speech": "Centaur: farm lane. Stay out of stomp range.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-abyssal_underlord",
+      "name": "Lane plan: Underlord",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "abyssal_underlord"
+        }
+      ],
+      "then": {
+        "text": "Underlord lane: FARM. Don't stand in the wave with Firestorm. Pull so he can't keep pushing",
+        "speech": "Underlord: farm lane. Keep pulling.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-viper",
+      "name": "Lane plan: Viper",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "viper"
+        }
+      ],
+      "then": {
+        "text": "Viper lane: SURVIVE. You lose long trades. Pull more, and protect your carry's health",
+        "speech": "Viper: survive. No long trades.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-razor",
+      "name": "Lane plan: Razor",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "razor"
+        }
+      ],
+      "then": {
+        "text": "Razor lane: SURVIVE. When Static Link lands, walk away at once. Don't duel him",
+        "speech": "Razor: survive. Break the link.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-night_stalker",
+      "name": "Lane plan: Night Stalker",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "night_stalker"
+        }
+      ],
+      "then": {
+        "text": "Night Stalker lane: KILL. He is weak by day. Press now, and back off before night at 5:00",
+        "speech": "Night Stalker: press now, back off at five.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-doom_bringer",
+      "name": "Lane plan: Doom",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "doom_bringer"
+        }
+      ],
+      "then": {
+        "text": "Doom lane: KILL. Weak early and wants to farm. Hit him every time he walks up",
+        "speech": "Doom: weak early. Keep hitting him.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-primal_beast",
+      "name": "Lane plan: Primal Beast",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "primal_beast"
+        }
+      ],
+      "then": {
+        "text": "Primal Beast lane: SURVIVE. Don't stand in line with your carry when Onslaught is up",
+        "speech": "Primal Beast: survive. Don't line up.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-broodmother",
+      "name": "Lane plan: Broodmother",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "broodmother"
+        }
+      ],
+      "then": {
+        "text": "Broodmother lane: SURVIVE. Bring extra sentries for webs. Ask for help early",
+        "speech": "Brood: survive. Extra sentries.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-batrider",
+      "name": "Lane plan: Batrider",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "batrider"
+        }
+      ],
+      "then": {
+        "text": "Batrider lane: SURVIVE. Leave before Napalm stacks up.",
+        "speech": "Batrider: survive. Don't let napalm stack.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-dark_seer",
+      "name": "Lane plan: Dark Seer",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "dark_seer"
+        }
+      ],
+      "then": {
+        "text": "Dark Seer lane: FARM. Move away from whatever has Ion Shell. Keep the wave near your tower",
+        "speech": "Dark Seer: farm lane. Avoid Ion Shell.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-plan-shredder",
+      "name": "Lane plan: Timbersaw",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "shredder"
+        }
+      ],
+      "then": {
+        "text": "Timbersaw lane: FARM. He is strongest near trees. Fight him in the open lane",
+        "speech": "Timbersaw: farm lane. Fight in the open.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-type",
+      "name": "Lane plan: name it",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "axe"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "legion_commander"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "tidehunter"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "slardar"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "mars"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "sand_king"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "pudge"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "bristleback"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "centaur"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "abyssal_underlord"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "viper"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "razor"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "night_stalker"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "doom_bringer"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "primal_beast"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "broodmother"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "batrider"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "dark_seer"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "shredder"
+        }
+      ],
+      "then": {
+        "text": "Who is their offlaner? Name the lane before it starts: KILL (you have a stun or slow, they can't escape), FARM (nobody can kill) or SURVIVE (they out-damage you)",
+        "speech": "Name the lane: kill, farm, or survive. It decides when you fight.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-sup-undying",
+      "name": "Enemy support: Undying",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -45
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "undying"
+        }
+      ],
+      "then": {
+        "text": "Undying, if he is in your lane. Hard lane. Fight him in short trades, and leave when Tombstone drops",
+        "speech": "Undying support: leave when Tombstone drops.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-sup-jakiro",
+      "name": "Enemy support: Jakiro",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -45
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "jakiro"
+        }
+      ],
+      "then": {
+        "text": "Jakiro, if he is in your lane. Hard lane. Stand apart from your carry so one spell can't hit both",
+        "speech": "Jakiro support: stand apart.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-sup-dazzle",
+      "name": "Enemy support: Dazzle",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -45
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "dazzle"
+        }
+      ],
+      "then": {
+        "text": "Dazzle, if he is in your lane. Hard to finish kills. Go for mana and pulls, not a dive",
+        "speech": "Dazzle support: don't dive.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-sup-wisp",
+      "name": "Enemy support: Io",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -45
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "wisp"
+        }
+      ],
+      "then": {
+        "text": "Io, if he is in your lane. Hit Io, not the core he is healing",
+        "speech": "Io support: hit Io first.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-sup-easy",
+      "name": "Enemy support Lich usually beats",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -45
+      },
+      "match": "any",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "tiny"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "earth_spirit"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "vengefulspirit"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "gyrocopter"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "snapfire"
+        }
+      ],
+      "then": {
+        "text": "One of their heroes is a support Lich usually beats in lane. If they're in yours, play aggressively from the first wave",
+        "speech": "Good support matchup. Press from the first wave.",
+        "severity": "info"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-say",
+      "name": "Say your lane plan",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -30
+      },
+      "match": "all",
+      "if": [],
+      "then": {
+        "text": "Say it out loud: who do I hit, when do we fight, and what would make me leave?",
+        "speech": "Say your lane plan out loud.",
+        "severity": "info",
+        "ask": "The lane starts in 30 seconds. Against these enemy heroes, who should I hit first, what is the biggest danger to me and my carry, and when do we win a fight?"
+      }
+    },
+    {
+      "id": "custom-lane-block",
+      "name": "Lane 0:30 block camp",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 30
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Block their large camp with a Sentry, so they can't reset the wave. Ask: is our small camp still open to pull?",
+        "speech": "Block their big camp, so they can't reset the wave.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-zone",
+      "name": "Lane 1:00 check regen",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 60
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Click both enemies: regen, armor, sentries. Hit the one with the least, because whoever runs out of regen first loses the lane. Ask: who is that?",
+        "speech": "Check their regen. Hit whoever has the least.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-plan",
+      "name": "Lane 1:30 spend gold",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Spend your gold on regen now, not on item parts. Regen lets you win the next trade, and a kill pays for the parts. Ask: can I afford one more trade?",
+        "speech": "Spend your gold on regen. Regen wins trades, item parts don't.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-lvl2",
+      "name": "Lane 2:00 creep count",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 120
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Fight when you have more creeps, especially ranged ones, because early creep damage decides trades. Ask: whose wave is bigger?",
+        "speech": "Fight when you have more creeps. Their damage decides early trades.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-pull1",
+      "name": "Lane 2:30 pull",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 150
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Pull if the wave is pushing. It resets the lane and denies XP, and if one enemy comes to contest, the other is alone. Ask: does my carry need me right now?",
+        "speech": "Pull if the wave is pushing. It resets the lane.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-check1",
+      "name": "Lane 3:00 winning or losing",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 180
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "WINNING: protect the pull and keep hitting. LOSING: poke from the trees and hide again, because a full trade risks a death for little damage. Ask: which one is it?",
+        "speech": "Winning? Protect the pull. Losing? Poke from the trees, then hide.",
+        "severity": "info",
+        "ask": "It is 3 minutes in. Should I trade harder, pull, or play safe in this lane now, and why?"
+      }
+    },
+    {
+      "id": "custom-lane-cool",
+      "name": "Lane 3:30 cooldowns",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 210
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Hit while their spells are down, and back off while yours are. Trading into ready spells costs more than you gain. Ask: which spell did they just use?",
+        "speech": "Hit when their spells are down. Back off when yours are.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-miss1",
+      "name": "Lane 4:10 track support",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 250
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Click their support. If he vanished and came back, he probably warded there. Killing a ward gives good XP. Ask: where was he?",
+        "speech": "Track their support. Where he went is probably a ward.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-regen",
+      "name": "Lane 4:35 courier",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 275
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Send regen and a Sentry before the river trip. If you run dry you can't trade, and then your carry can't farm",
+        "speech": "Send regen and a sentry now. Running dry loses the lane.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-six",
+      "name": "Lane 5:00 enemy levels",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 300
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Check levels. If they reach 6 first, give space until yours is close, because one ultimate can turn a won lane. Ask: who gets it first?",
+        "speech": "Check levels. Give space if they hit six first.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-check2",
+      "name": "Lane 5:30 stay or river",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 330
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Stay with your carry. In ranked, a top Lich went for the 6:00 rune in only one of five wins. Go only if a teammate comes, you are healthy, and your carry is safe",
+        "speech": "Stay with your carry. Only go river if a teammate comes too.",
+        "severity": "info",
+        "ask": "Should I stay with my carry now, or go to the river with a teammate, and why?"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-six-axe",
+      "name": "Axe near level 6",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 370
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "axe"
+        }
+      ],
+      "then": {
+        "text": "Axe may be close to 6, check. Culling Blade: don't let your carry fight him at low health",
+        "speech": "Axe near six. Don't fight at low health.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-six-legion_commander",
+      "name": "Legion Commander near level 6",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 370
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "legion_commander"
+        }
+      ],
+      "then": {
+        "text": "Legion Commander may be close to 6, check. Duel: keep Frost Shield and Gaze ready for whoever she takes",
+        "speech": "Legion near six. Be ready to save your carry.",
+        "severity": "warn"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-six-tidehunter",
+      "name": "Tidehunter near level 6",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 370
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "tidehunter"
+        }
+      ],
+      "then": {
+        "text": "Tidehunter may be close to 6, check. Ravage: don't stand next to your carry",
+        "speech": "Tide near six. Split from your carry.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-six-slardar",
+      "name": "Slardar near level 6",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 370
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "slardar"
+        }
+      ],
+      "then": {
+        "text": "Slardar may be close to 6, check. Corrosive Haze: he hits much harder and you can't hide. Give space",
+        "speech": "Slardar near six. Give him space.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-six-mars",
+      "name": "Mars near level 6",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 370
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "mars"
+        }
+      ],
+      "then": {
+        "text": "Mars may be close to 6, check. Arena of Blood: stay outside it so you can still cast in",
+        "speech": "Mars near six. Stay outside the arena.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-six-sand_king",
+      "name": "Sand King near level 6",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 370
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "sand_king"
+        }
+      ],
+      "then": {
+        "text": "Sand King may be close to 6, check. Epicenter: keep a spell ready to interrupt or leave early",
+        "speech": "Sand King near six. Save your disable.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-six-pudge",
+      "name": "Pudge near level 6",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 370
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "pudge"
+        }
+      ],
+      "then": {
+        "text": "Pudge may be close to 6, check. Dismember: hook is now a kill. Stay behind creeps",
+        "speech": "Pudge near six. Stay behind creeps.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-six2",
+      "name": "Lane 6:10 level 6",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 370
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "axe"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "legion_commander"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "tidehunter"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "slardar"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "mars"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "sand_king"
+        },
+        {
+          "field": "enemy_has",
+          "op": "false",
+          "arg": "pudge"
+        }
+      ],
+      "then": {
+        "text": "Someone is close to 6. Back off unless you can kill him first, because his ultimate changes every trade",
+        "speech": "Someone's near six. Back off unless you can kill first.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-leave",
+      "name": "Lane 7:00 shrine, then lane",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 420
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Take the Wisdom Shrine if it is safe, then return to your carry until about 9:00. The XP gets you to 6 sooner. Is the lane lost? Then stop defending it, and win another lane with your other support",
+        "speech": "Take the shrine if it's safe, then stay with your carry until nine.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-mid",
+      "name": "Look mid for a gank",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 450
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Look mid. If the enemy is under your tower, that is your gank: he has the longest way home. Heroes who clear waves fast end up there most",
+        "speech": "Look mid. An enemy under our tower is your best gank.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-window",
+      "name": "First fight window",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 500
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Get ready to fight. In nine of nine Lich wins, he was in on a kill between 8:40 and 10:15, around when he reaches 6. Go beside whoever has their ultimate: Gaze, Frost Blast, then Chain Frost on two heroes",
+        "speech": "Your fight window starts now. Go beside whoever has their ultimate.",
+        "severity": "info"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-out",
+      "name": "Leave the lane",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 550
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Lane is over for you. By 10:00 a top ranked Lich had left his carry in all five wins, because he adds more in fights, wards and stacks than by sharing XP",
+        "speech": "Time to leave lane. Move with your strongest teammate.",
+        "severity": "info",
+        "ask": "My laning is ending. Which teammate or lane should I go to now, and what do I do there first?"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-smoke1",
+      "name": "First team smoke",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 605
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Buy a Smoke. In four of five ranked wins the first team smoke came between 10:00 and 12:40, when ultimates are up and enemies are still split",
+        "speech": "Buy a smoke. The next two minutes are the best time to use it.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-five",
+      "name": "Five deaths",
+      "enabled": true,
+      "category": "survival",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "change"
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "deaths",
+          "op": "ge",
+          "num": 5
+        }
+      ],
+      "then": {
+        "text": "That's 5 deaths. For the next 5 minutes, never show first and never ward alone. You win most games with 7 deaths or fewer, and few with 12 or more",
+        "speech": "Five deaths. For five minutes, never show first and never ward alone.",
+        "severity": "warn",
+        "ask": "I have died 5 times. Which position or habit is most likely killing me here, and what is the safest useful thing to do for the next five minutes?"
+      },
+      "once": true
+    },
+    {
+      "id": "custom-lane-lotus",
+      "name": "Lotus pool",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 180,
+        "lead": 20,
+        "every": 180,
+        "until": 900
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Lotus at {at}. Can you take it without leaving your carry exposed?",
+        "speech": "Lotus in {in} seconds",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-ult",
+      "name": "Chain Frost first ready",
+      "enabled": true,
+      "category": "skills",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "change"
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "level",
+          "op": "ge",
+          "num": 6
+        },
+        {
+          "field": "ultimate_ready",
+          "op": "true"
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 900
+        },
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Chain Frost is up. Save it for two heroes close together and away from creeps, because creeps waste the bounces",
+        "speech": "Chain Frost is up. Save it for two heroes, away from creeps.",
+        "severity": "info"
+      },
+      "once": true,
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-death",
+      "name": "Death in lane",
+      "enabled": true,
+      "category": "survival",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "event",
+        "event": "died"
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "clock",
+          "op": "lt",
+          "num": 600
+        }
+      ],
+      "then": {
+        "text": "Buy regen before anything else, so you can trade again right away. Then say what killed you: no regen, bad position, or a rotation you missed",
+        "speech": "Buy regen first. Then say what killed you.",
+        "severity": "info",
+        "ask": "I just died in lane. What should I buy with my gold, and should I return to this lane or play somewhere else?"
+      }
+    },
+    {
+      "id": "custom-lane-dead",
+      "name": "Use your death timer",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "event",
+        "event": "died"
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "clock",
+          "op": "ge",
+          "num": 600
+        }
+      ],
+      "then": {
+        "text": "While dead, click every enemy: items, levels, ultimates, who is missing. It costs nothing now, and you can't do it in a fight",
+        "speech": "While you're dead, check their items, and who's missing.",
+        "severity": "info",
+        "ask": "I just died. What should I do differently in the next two minutes, and which item should I finish next?"
+      },
+      "cooldown": 240
+    },
+    {
+      "id": "custom-lane-respawn",
+      "name": "Respawn question",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "event",
+        "event": "respawned"
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "clock",
+          "op": "ge",
+          "num": 600
+        }
+      ],
+      "then": {
+        "text": "What will you do differently in the next 2 minutes?",
+        "speech": "What will you do differently now?",
+        "severity": "info"
+      },
+      "cooldown": 300
+    },
+    {
+      "id": "custom-lane-map",
+      "name": "Every 2 min: missing enemies",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 575,
+        "every": 720,
+        "until": 2400
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "If enemies are missing, stand behind a core. They hit the first hero they see. Ask: where would I go if I were them?",
+        "speech": "If they're missing, stand behind a core. They hit whoever shows first.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-q-obj",
+      "name": "Every 2 min: next objective",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 680,
+        "every": 720,
+        "until": 2400
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Ward the next objective early, with a teammate. Warding alone in the dark is a classic support death. Ask: what is the next objective?",
+        "speech": "Ward the next objective early, and never alone.",
+        "severity": "info",
+        "ask": "Which objective should my team prepare for next, and where should I ward for it without going alone?"
+      }
+    },
+    {
+      "id": "custom-lane-q-pos",
+      "name": "Every 2 min: who to play with",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 800,
+        "every": 720,
+        "until": 2400
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Stay near the teammate with his ultimate or key item ready, because he wins the fight. When it ends or he leaves, you leave too. Ask: who is strongest right now?",
+        "speech": "Play beside whoever's strongest. When he leaves, you leave.",
+        "severity": "info",
+        "ask": "Which teammate should I stand near for the next few minutes, and why?"
+      }
+    },
+    {
+      "id": "custom-lane-q-wave",
+      "name": "Every 2 min: push a wave",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 920,
+        "every": 720,
+        "until": 2400
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Clear a safe wave with Frost Blast, then vanish. Pushed waves force enemies to show, and that tells you where to go",
+        "speech": "Push a safe wave, then hide. Waves make enemies show themselves.",
+        "severity": "info",
+        "ask": "Which lane can I push safely now, and where do I go after?"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-q-item",
+      "name": "Every 2 min: enemy items",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1040,
+        "every": 720,
+        "until": 2400
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Click their cores. A new Blink, BKB or silence changes where you stand and when you use Chain Frost. Ask: what is new?",
+        "speech": "Check their cores' items. A new item changes where you stand.",
+        "severity": "info",
+        "ask": "Which item should I finish next against these enemies and the items they already have, and why?"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-q-pro",
+      "name": "Every 2 min: make something happen",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1160,
+        "every": 720,
+        "until": 2400
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "No fight coming? Don't stand with your team waiting. Deward, block a camp, stack, or smoke with one core. You learn more from trying than from reacting",
+        "speech": "No fight coming? Do one thing: deward, stack, or smoke.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-t2",
+      "name": "Don't fight under tier 2",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1350,
+        "every": 600,
+        "until": 2000
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Don't fight under their tier 2 tower while they are alive. They see you first and come from many sides, so this is where leads get thrown",
+        "speech": "Don't fight under their tier two. That's where leads are thrown.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-axe",
+      "name": "Axe: Blink timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 780,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "axe"
+        }
+      ],
+      "then": {
+        "text": "Axe Blink usually comes around {at}, sometimes sooner. He jumps the first hero he sees, so stay behind a teammate",
+        "speech": "Axe Blink soon. Stand further back.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-axe-bm",
+      "name": "Axe: Blade Mail timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1200,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "axe"
+        }
+      ],
+      "then": {
+        "text": "Axe Blade Mail usually comes around {at}, sometimes sooner. Check for it before you cast Chain Frost",
+        "speech": "Axe Blade Mail soon. Careful with your ultimate.",
+        "severity": "info"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-enemy-legion_commander",
+      "name": "Legion Commander: Blink timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 780,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "legion_commander"
+        }
+      ],
+      "then": {
+        "text": "Legion Commander Blink usually comes around {at}, sometimes sooner. Stay near her likely target, but not in front, so you can save them",
+        "speech": "Legion Blink soon. Stay near her target, not in front.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-legion_commander-bm",
+      "name": "Legion Commander: Blade Mail timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1200,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "legion_commander"
+        }
+      ],
+      "then": {
+        "text": "Legion Commander Blade Mail usually comes around {at}, sometimes sooner. Check for it before you nuke her in a duel",
+        "speech": "Legion Blade Mail soon. Check before you nuke.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-legion_commander-bkb",
+      "name": "Legion Commander: Black King Bar timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1740,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "legion_commander"
+        }
+      ],
+      "then": {
+        "text": "Legion Commander Black King Bar usually comes around {at}, sometimes sooner. Save Sinister Gaze until it ends",
+        "speech": "Legion B K B soon. Hold your Gaze.",
+        "severity": "info"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-enemy-earthshaker",
+      "name": "Earthshaker: Blink timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 720,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "earthshaker"
+        }
+      ],
+      "then": {
+        "text": "Earthshaker Blink usually comes around {at}, sometimes sooner. Spread out, and stay away from creep waves",
+        "speech": "Earthshaker Blink soon. Spread out.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-earthshaker-agh",
+      "name": "Earthshaker: Aghanim's Scepter timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1320,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "earthshaker"
+        }
+      ],
+      "then": {
+        "text": "Earthshaker Aghanim's Scepter usually comes around {at}, sometimes sooner. Don't group up in narrow paths",
+        "speech": "Shaker Aghanim's soon. Don't clump.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-slardar",
+      "name": "Slardar: Blink timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 840,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "slardar"
+        }
+      ],
+      "then": {
+        "text": "Slardar Blink usually comes around {at}, sometimes sooner. He jumps the first hero he sees, so let a core show first",
+        "speech": "Slardar Blink soon. Stand further back.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-slardar-bkb",
+      "name": "Slardar: Black King Bar timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1620,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "slardar"
+        }
+      ],
+      "then": {
+        "text": "Slardar Black King Bar usually comes around {at}, sometimes sooner. Save Sinister Gaze until it ends",
+        "speech": "Slardar B K B soon. Hold your Gaze.",
+        "severity": "info"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-enemy-tidehunter",
+      "name": "Tidehunter: Blink timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1140,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "tidehunter"
+        }
+      ],
+      "then": {
+        "text": "Tidehunter Blink usually comes around {at}, sometimes sooner. Stay out of Ravage range of your cores",
+        "speech": "Tide Blink soon. Don't stand on your cores.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-sand_king-agh",
+      "name": "Sand King: Aghanim's Scepter timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1020,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "sand_king"
+        }
+      ],
+      "then": {
+        "text": "Sand King Aghanim's Scepter usually comes around {at}, sometimes sooner. Look for him before you commit to a fight",
+        "speech": "Sand King Aghanim's soon.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-sand_king",
+      "name": "Sand King: Blink timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1320,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "sand_king"
+        }
+      ],
+      "then": {
+        "text": "Sand King Blink usually comes around {at}, sometimes sooner. Stay out of the clump",
+        "speech": "Sand King Blink soon. Spread out.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-pudge",
+      "name": "Pudge: Blink timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 840,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "pudge"
+        }
+      ],
+      "then": {
+        "text": "Pudge Blink usually comes around {at}, sometimes sooner. Creeps no longer protect you from him",
+        "speech": "Pudge Blink soon. Creeps won't save you.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-mars",
+      "name": "Mars: Blink timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 840,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "mars"
+        }
+      ],
+      "then": {
+        "text": "Mars Blink usually comes around {at}, sometimes sooner. Don't stand next to your core. One of you must stay outside the arena",
+        "speech": "Mars Blink soon. Split up.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-ursa",
+      "name": "Ursa: Blink timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1080,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "ursa"
+        }
+      ],
+      "then": {
+        "text": "Ursa Blink usually comes around {at}, sometimes sooner. He kills whoever he lands on. Keep Frost Shield ready",
+        "speech": "Ursa Blink soon. Keep Frost Shield ready.",
+        "severity": "warn"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-enemy-ursa-bash",
+      "name": "Ursa: Skull Basher timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1320,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "ursa"
+        }
+      ],
+      "then": {
+        "text": "Ursa Skull Basher usually comes around {at}, sometimes sooner. You may not get a spell off. Stay out of his reach",
+        "speech": "Ursa Basher soon. Stay out of reach.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-phantom_assassin",
+      "name": "Phantom Assassin: Battle Fury timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 900,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "phantom_assassin"
+        }
+      ],
+      "then": {
+        "text": "Phantom Assassin Battle Fury usually comes around {at}, sometimes sooner. She wants to farm. Fight or take a tower now, before the farm pays off",
+        "speech": "P A Battle Fury soon. Fight now, before it pays off.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-phantom_assassin-deso",
+      "name": "Phantom Assassin: Desolator timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1260,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "phantom_assassin"
+        }
+      ],
+      "then": {
+        "text": "Phantom Assassin Desolator usually comes around {at}, sometimes sooner. She starts hunting supports. Don't ward alone",
+        "speech": "P A Desolator soon. Don't ward alone.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-phantom_assassin-bkb",
+      "name": "Phantom Assassin: Black King Bar timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1620,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "phantom_assassin"
+        }
+      ],
+      "then": {
+        "text": "Phantom Assassin Black King Bar usually comes around {at}, sometimes sooner. Save Sinister Gaze until it ends",
+        "speech": "P A B K B soon. Hold your Gaze.",
+        "severity": "info"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-enemy-juggernaut",
+      "name": "Juggernaut: Battle Fury timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 840,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "juggernaut"
+        }
+      ],
+      "then": {
+        "text": "Juggernaut Battle Fury usually comes around {at}, sometimes sooner. He wants to farm. Fight or take a tower now, before the farm pays off",
+        "speech": "Jugg Battle Fury soon. Fight now, before it pays off.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-juggernaut-blink",
+      "name": "Juggernaut: Blink timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1260,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "juggernaut"
+        }
+      ],
+      "then": {
+        "text": "Juggernaut Blink usually comes around {at}, sometimes sooner. Don't be alone with him. Omnislash needs an isolated target",
+        "speech": "Jugg Blink soon. Don't be alone.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-faceless_void",
+      "name": "Faceless Void: Battle Fury timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 900,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "faceless_void"
+        }
+      ],
+      "then": {
+        "text": "Faceless Void Battle Fury usually comes around {at}, sometimes sooner. He wants to farm. Fight or take a tower now, before the farm pays off",
+        "speech": "Void Battle Fury soon. Fight now, before it pays off.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-storm_spirit",
+      "name": "Storm Spirit: Witch Blade timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 900,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "storm_spirit"
+        }
+      ],
+      "then": {
+        "text": "Storm Spirit Witch Blade usually comes around {at}, sometimes sooner. Expect him in side lanes. Assume he's coming if he isn't showing.",
+        "speech": "Storm item soon. If he's not showing, back off.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-storm_spirit-ks",
+      "name": "Storm Spirit: Kaya and Sange timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1380,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "storm_spirit"
+        }
+      ],
+      "then": {
+        "text": "Storm Spirit Kaya and Sange usually comes around {at}, sometimes sooner. Keep Sinister Gaze for him",
+        "speech": "Storm is getting strong. Keep Gaze for him.",
+        "severity": "info"
+      },
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-enemy-nyx_assassin",
+      "name": "Nyx Assassin: Eul's Scepter timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1260,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "nyx_assassin"
+        }
+      ],
+      "then": {
+        "text": "Nyx Assassin Eul's Scepter usually comes around {at}, sometimes sooner. Carry detection, and don't walk alone",
+        "speech": "Nyx Yules soon. Carry detection.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-enemy-spirit_breaker",
+      "name": "Spirit Breaker: Shadow Blade timing",
+      "enabled": true,
+      "category": "timing",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 1440,
+        "lead": 90
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "enemy_has",
+          "op": "true",
+          "arg": "spirit_breaker"
+        }
+      ],
+      "then": {
+        "text": "Spirit Breaker Shadow Blade usually comes around {at}, sometimes sooner. Carry detection, and don't walk alone",
+        "speech": "Bara Shadow Blade soon. Carry detection.",
+        "severity": "warn"
+      }
+    },
+    {
+      "id": "custom-lane-alone",
+      "name": "You are alone",
+      "enabled": true,
+      "category": "survival",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "state",
+        "for": 12
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alone",
+          "op": "true"
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "clock",
+          "op": "ge",
+          "num": 600
+        }
+      ],
+      "then": {
+        "text": "Nobody is near you. Finish what you came for, then go where a teammate can reach you, because a lone support is a free kill",
+        "speech": "You're alone. Finish up and go back to a teammate.",
+        "severity": "info"
+      },
+      "cooldown": 240,
+      "max": 4
+    }
+  ]
+}
