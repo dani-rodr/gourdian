@@ -5,7 +5,7 @@ name: Windows build
 on:
   workflow_dispatch:
   push:
-    branches: [live-coach]
+    branches: [main, live-coach]
 
 permissions:
   contents: read
