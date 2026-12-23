@@ -146,3 +146,58 @@ func alone(s *gsi.State) bool {
 	f := mapFacts(s)
 	return f != nil && s.Hero.Alive && (len(f.Allies) == 0 || f.Allies[0].Distance > aloneRange)
 }
+
+const (
+	foeRange = 3000
+	// foeSeconds is how long an enemy has to be seen in the player's lane to be laning there: a
+	// rotation or someone passing through to a rune is gone sooner.
+	foeSeconds = 12
+	foeFrom    = 10
+	foeUntil   = 300
+)
+
+// laneFoes works out who the player is laning against from who the minimap shows beside them.
+type laneFoes struct {
+	seen map[string]int // game seconds in the player's lane, by Dota's hero name
+	at   int
+}
+
+func (l *laneFoes) observe(s *gsi.State) {
+	clock := s.Map.ClockTime
+	if clock < foeFrom || clock > foeUntil || clock == l.at || len(s.Minimap) == 0 || !s.Hero.Alive {
+		return
+	}
+	// Dota posts several times a second, and after a gap one sighting still counts for one.
+	l.at = clock
+	team, lane := gsi.TeamNumber(s.Player.TeamName), laneOf(s.Hero.XPos, s.Hero.YPos)
+	if lane == "" || team == 0 {
+		return
+	}
+	here := map[string]bool{}
+	for _, b := range s.Minimap {
+		near := math.Hypot(float64(b.XPos-s.Hero.XPos), float64(b.YPos-s.Hero.YPos)) <= foeRange
+		if b.Hero() && b.Team != team && near && laneOf(b.XPos, b.YPos) == lane {
+			here[b.UnitName] = true
+		}
+	}
+	if l.seen == nil {
+		l.seen = map[string]int{}
+	}
+	for name := range here {
+		l.seen[name]++
+	}
+}
+
+// names are the enemies laning against the player, the most seen first.
+func (l *laneFoes) names() []string {
+	var out []string
+	for name, n := range l.seen {
+		if n >= foeSeconds {
+			out = append(out, name)
+		}
+	}
+	slices.SortFunc(out, func(a, b string) int { return cmp.Or(cmp.Compare(l.seen[b], l.seen[a]), cmp.Compare(a, b)) })
+	return out
+}
+
+func (l *laneFoes) has(hero string) bool { return l.seen["npc_dota_hero_"+hero] >= foeSeconds }

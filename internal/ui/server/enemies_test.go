@@ -80,9 +80,10 @@ func TestAQuestionIsAskedAheadOfTheInterval(t *testing.T) {
 
 func TestMapHeroesGetReadableNames(t *testing.T) {
 	srv, _, _ := newTestServer(t, nil)
-	m := &coach.MapFacts{Enemies: []coach.MapHero{{Name: "npc_dota_hero_legion_commander"}}}
-	srv.nameMapHeroes(m)
-	if m.Enemies[0].Name != "legion commander" {
-		t.Errorf("name = %q", m.Enemies[0].Name)
+	f := &coach.MatchFacts{LaneEnemies: []string{"npc_dota_hero_axe"},
+		Map: &coach.MapFacts{Enemies: []coach.MapHero{{Name: "npc_dota_hero_legion_commander"}}}}
+	srv.nameMapHeroes(f)
+	if f.Map.Enemies[0].Name != "legion commander" || f.LaneEnemies[0] != "axe" {
+		t.Errorf("names = %q, %q", f.Map.Enemies[0].Name, f.LaneEnemies)
 	}
 }

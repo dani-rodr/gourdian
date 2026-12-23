@@ -254,22 +254,28 @@ func (s *Server) aiInput(reason, matchID string, set config.Settings) prompts.In
 		in.Allies, in.Enemies = s.lineupNames(matchID, snap.Hero.ID)
 		in.EnemyItems = s.enemies.itemLines(matchID, s.data.HeroName)
 	}
-	s.nameMapHeroes(in.Facts.Map)
+	s.nameMapHeroes(&in.Facts)
 	return in
 }
 
 // nameMapHeroes puts the names players know in place of Dota's own, such as npc_dota_hero_furion.
-func (s *Server) nameMapHeroes(m *coach.MapFacts) {
-	if m == nil {
-		return
-	}
+func (s *Server) nameMapHeroes(f *coach.MatchFacts) {
 	names := map[string]string{}
 	for _, h := range s.data.Heroes() {
 		names[h.Name] = h.LocalizedName
 	}
-	for _, side := range [][]coach.MapHero{m.Allies, m.Enemies} {
+	readable := func(name string) string {
+		return cmp.Or(names[name], strings.ReplaceAll(strings.TrimPrefix(name, "npc_dota_hero_"), "_", " "))
+	}
+	for i, name := range f.LaneEnemies {
+		f.LaneEnemies[i] = readable(name)
+	}
+	if f.Map == nil {
+		return
+	}
+	for _, side := range [][]coach.MapHero{f.Map.Allies, f.Map.Enemies} {
 		for i, h := range side {
-			side[i].Name = cmp.Or(names[h.Name], strings.ReplaceAll(strings.TrimPrefix(h.Name, "npc_dota_hero_"), "_", " "))
+			side[i].Name = readable(h.Name)
 		}
 	}
 }

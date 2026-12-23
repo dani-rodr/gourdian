@@ -282,6 +282,9 @@ func Prompt(in Input) string {
 	if len(in.EnemyItems) > 0 {
 		w.line("Enemy items the player has noted: %s.", strings.Join(in.EnemyItems, "; "))
 	}
+	if len(f.LaneEnemies) > 0 {
+		w.line("Enemies the player has been laning against: %s.", strings.Join(f.LaneEnemies, ", "))
+	}
 	w.mapFacts(f.Map)
 	if len(f.LostBuildings) > 0 {
 		w.line("The player's team has lost: %s.", strings.Join(f.LostBuildings, ", "))
@@ -432,21 +435,21 @@ func (w *writer) mapFacts(m *coach.MapFacts) {
 	if m == nil {
 		return
 	}
-	heroes := func(list []coach.MapHero) string {
+	heroes := func(list []coach.MapHero, close string) string {
 		out := make([]string, len(list))
 		for i, h := range list {
-			out[i] = fmt.Sprintf("%s %s (%s)", h.Name, howFar(h.Distance), h.Zone)
+			out[i] = fmt.Sprintf("%s %s (%s)", h.Name, howFar(h.Distance, close), h.Zone)
 		}
 		return strings.Join(out, "; ")
 	}
 	w.line("The player is %s.", m.Zone)
 	if len(m.Allies) > 0 {
-		w.line("Allies on the minimap: %s.", heroes(m.Allies))
+		w.line("Allies on the minimap: %s.", heroes(m.Allies, "close enough to help"))
 	} else {
 		w.line("No living ally shows on the minimap.")
 	}
 	if len(m.Enemies) > 0 {
-		w.line("Enemies in sight: %s.", heroes(m.Enemies))
+		w.line("Enemies in sight: %s.", heroes(m.Enemies, "close enough to attack them"))
 	} else {
 		w.line("No enemy hero is in sight.")
 	}
@@ -459,13 +462,14 @@ func (w *writer) mapFacts(m *coach.MapFacts) {
 	}
 }
 
-// howFar puts map units into words, which the coach can say aloud.
-func howFar(d int) string {
+// howFar puts map units into words, which the coach can say aloud. An ally in reach can help
+// and an enemy in reach can attack, so the caller says which.
+func howFar(d int, near string) string {
 	switch {
 	case d < 900:
 		return "right beside them"
 	case d < 1800:
-		return "close enough to help"
+		return near
 	case d < 4000:
 		return "a short walk away"
 	}

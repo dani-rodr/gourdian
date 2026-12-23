@@ -96,3 +96,30 @@ func TestARuleCarriesItsQuestion(t *testing.T) {
 		}
 	}
 }
+
+func TestLaneFoesAreTheEnemiesWhoStay(t *testing.T) {
+	s := feed(t, minimapFeed)
+	s.Map = &gsi.Map{}
+	s.Minimap = map[string]gsi.Blip{
+		"a": {XPos: -6300, YPos: 3500, Team: 3, UnitName: "npc_dota_hero_visage"},
+		"b": {XPos: 6000, YPos: -6000, Team: 3, UnitName: "npc_dota_hero_pudge"},
+	}
+	var l laneFoes
+	for clock := 20; clock < 60; clock++ {
+		s.Map.ClockTime = clock
+		if clock == 40 {
+			s.Minimap["c"] = gsi.Blip{XPos: -6300, YPos: 3500, Team: 3, UnitName: "npc_dota_hero_ember_spirit"}
+		}
+		if clock == 45 {
+			delete(s.Minimap, "c")
+		}
+		l.observe(s)
+		l.observe(s) // the same second again
+	}
+	if got := l.names(); len(got) != 1 || got[0] != "npc_dota_hero_visage" || !l.has("visage") {
+		t.Errorf("lane enemies = %v, want only the one who stayed", got)
+	}
+	if l.seen["npc_dota_hero_visage"] != 40 {
+		t.Errorf("seen for %d seconds, want 40", l.seen["npc_dota_hero_visage"])
+	}
+}

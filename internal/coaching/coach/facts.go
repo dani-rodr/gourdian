@@ -24,6 +24,8 @@ type MatchFacts struct {
 	Parts                 []PartsFact
 	// Map is what the minimap shows, or nil when Dota didn't send one.
 	Map *MapFacts
+	// LaneEnemies are the enemies the player has been laning against, by Dota's name for them.
+	LaneEnemies []string
 }
 
 type AbilityFact struct {
@@ -66,6 +68,7 @@ func (e *Engine) Facts(role string) MatchFacts {
 		f.UnderAttack = fmt.Sprintf("%s (lost %d%% in the last 5s)", buildingLabel(key), drop)
 	}
 	f.Map = mapFacts(s)
+	f.LaneEnemies = m.foes.names()
 	f.Abilities = abilityFacts(s)
 	f.SkillPoints = m.skills.spare()
 	for _, it := range s.ItemsIn(gsi.Inventory, gsi.Backpack) {
