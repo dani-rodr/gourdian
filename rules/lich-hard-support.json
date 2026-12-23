@@ -261,14 +261,11 @@
         }
       ],
       "then": {
-        "text": "Legion Commander lane: FARM. She heals in long trades. Frost Blast, two hits, then back off",
+        "text": "Legion Commander lane: FARM. She heals in long trades. One spell, two hits, then back off",
         "speech": "Legion: farm lane. Short trades only.",
         "severity": "warn"
       },
-      "once": true,
-      "heroes": [
-        31
-      ]
+      "once": true
     },
     {
       "id": "custom-lane-plan-tidehunter",
@@ -1340,13 +1337,10 @@
         }
       ],
       "then": {
-        "text": "Stay with your carry. In ranked, a top Lich went for the 6:00 rune in only one of five wins. Go only if a teammate comes, you are healthy, and your carry is safe",
+        "text": "Stay with your carry. In the five ranked wins I studied, the top support went for the 6:00 rune only once. Go only if a teammate comes, you are healthy, and your carry is safe",
         "speech": "Stay with your carry. Only go river if a teammate comes too.",
         "severity": "info"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-six-axe",
@@ -1406,14 +1400,11 @@
         }
       ],
       "then": {
-        "text": "Legion Commander may be close to 6, check. Duel: keep Frost Shield and Gaze ready for whoever she takes",
+        "text": "Legion Commander may be close to 6, check. Duel: keep your save or disable ready for whoever she takes",
         "speech": "Legion near six. Be ready to save your carry.",
         "severity": "warn",
         "ask": "Level 6 is close. What changes in this lane once ultimates are ready, and should I fight before that or give space?"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-six-tidehunter",
@@ -1710,13 +1701,10 @@
         }
       ],
       "then": {
-        "text": "Get ready to fight. In nine of nine Lich wins, he was in on a kill between 8:40 and 10:15, around when he reaches 6. Go beside whoever has their ultimate: Gaze, Frost Blast, then Chain Frost on two heroes",
+        "text": "Get ready to fight. In all nine support wins I studied, he was in on a kill between 8:40 and 10:15, when first ultimates come up. Go beside whoever has theirs",
         "speech": "Your fight window starts now. Go beside whoever has their ultimate.",
         "severity": "info"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-out",
@@ -1739,14 +1727,11 @@
         }
       ],
       "then": {
-        "text": "Lane is over for you. By 10:00 a top ranked Lich had left his carry in all five wins, because he adds more in fights, wards and stacks than by sharing XP",
+        "text": "Lane is over for you. By 10:00 the top support had left his carry in all five ranked wins I studied, because he adds more in fights, wards and stacks than by sharing XP",
         "speech": "Time to leave lane. Move with your strongest teammate.",
         "severity": "info",
         "ask": "My laning is ending. Which teammate or lane should I go to now, and what do I do there first?"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-smoke1",
@@ -2013,14 +1998,11 @@
         }
       ],
       "then": {
-        "text": "Clear a safe wave with Frost Blast, then vanish. Pushed waves force enemies to show, and that tells you where to go",
+        "text": "Clear a safe wave with a spell, then vanish. Pushed waves force enemies to show, and that tells you where to go",
         "speech": "Push a safe wave, then hide. Waves make enemies show themselves.",
         "severity": "info",
         "ask": "Which lane can I push safely now, and where do I go after?"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-q-item",
@@ -2045,14 +2027,11 @@
         }
       ],
       "then": {
-        "text": "Click their cores. A new Blink, BKB or silence changes where you stand and when you use Chain Frost. Ask: what is new?",
+        "text": "Click their cores. A new Blink, BKB or silence changes where you stand and when you use your ultimate. Ask: what is new?",
         "speech": "Check their cores' items. A new item changes where you stand.",
         "severity": "info",
         "ask": "Which item should I finish next against these enemies and the items they already have, and why?"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-t2",
@@ -2133,13 +2112,10 @@
         }
       ],
       "then": {
-        "text": "Axe Blade Mail usually comes around {at}, sometimes sooner. Check for it before you cast Chain Frost",
+        "text": "Axe Blade Mail usually comes around {at}, sometimes sooner. Check for it before you use your big damage",
         "speech": "Axe Blade Mail soon. Careful with your ultimate.",
         "severity": "info"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-enemy-legion_commander",
@@ -2220,13 +2196,10 @@
         }
       ],
       "then": {
-        "text": "Legion Commander Black King Bar usually comes around {at}, sometimes sooner. Save Sinister Gaze until it ends",
-        "speech": "Legion B K B soon. Hold your Gaze.",
+        "text": "Legion Commander Black King Bar usually comes around {at}, sometimes sooner. Save your disable until it ends",
+        "speech": "Legion B K B soon. Hold your disable.",
         "severity": "info"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-enemy-earthshaker",
@@ -2335,13 +2308,10 @@
         }
       ],
       "then": {
-        "text": "Slardar Black King Bar usually comes around {at}, sometimes sooner. Save Sinister Gaze until it ends",
-        "speech": "Slardar B K B soon. Hold your Gaze.",
+        "text": "Slardar Black King Bar usually comes around {at}, sometimes sooner. Save your disable until it ends",
+        "speech": "Slardar B K B soon. Hold your disable.",
         "severity": "info"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-enemy-tidehunter",
@@ -2506,13 +2476,10 @@
         }
       ],
       "then": {
-        "text": "Ursa Blink usually comes around {at}, sometimes sooner. He kills whoever he lands on. Keep Frost Shield ready",
-        "speech": "Ursa Blink soon. Keep Frost Shield ready.",
+        "text": "Ursa Blink usually comes around {at}, sometimes sooner. He kills whoever he lands on. Keep your save ready",
+        "speech": "Ursa Blink soon. Keep your save ready.",
         "severity": "warn"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-enemy-ursa-bash",
@@ -2621,13 +2588,10 @@
         }
       ],
       "then": {
-        "text": "Phantom Assassin Black King Bar usually comes around {at}, sometimes sooner. Save Sinister Gaze until it ends",
-        "speech": "P A B K B soon. Hold your Gaze.",
+        "text": "Phantom Assassin Black King Bar usually comes around {at}, sometimes sooner. Save your disable until it ends",
+        "speech": "P A B K B soon. Hold your disable.",
         "severity": "info"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-enemy-juggernaut",
@@ -2764,13 +2728,10 @@
         }
       ],
       "then": {
-        "text": "Storm Spirit Kaya and Sange usually comes around {at}, sometimes sooner. Keep Sinister Gaze for him",
-        "speech": "Storm is getting strong. Keep Gaze for him.",
+        "text": "Storm Spirit Kaya and Sange usually comes around {at}, sometimes sooner. Keep your disable for him",
+        "speech": "Storm is getting strong. Keep a disable for him.",
         "severity": "info"
-      },
-      "heroes": [
-        31
-      ]
+      }
     },
     {
       "id": "custom-lane-enemy-nyx_assassin",
@@ -2827,6 +2788,346 @@
         "speech": "Bara Shadow Blade soon. Carry detection.",
         "severity": "warn"
       }
+    },
+    {
+      "id": "custom-lane-pugna-blast",
+      "name": "Pugna: lane weapon",
+      "enabled": true,
+      "category": "skills",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": -45
+      },
+      "match": "all",
+      "if": [],
+      "then": {
+        "text": "Nether Blast is your lane: 95 damage every 5 seconds, but 100 mana each. Aim so it hits the hero and not the creeps, because hitting creeps pushes the wave away from your carry",
+        "speech": "Blast the hero, not the creeps, or you push your own wave.",
+        "severity": "info"
+      },
+      "heroes": [
+        45
+      ]
+    },
+    {
+      "id": "custom-lane-pugna-frail",
+      "name": "Pugna: stand back",
+      "enabled": true,
+      "category": "survival",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 15
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "You start with very little health. Stand behind your carry and hit from maximum range, because one stun is often enough to kill you",
+        "speech": "You're fragile. Stand behind your carry, at max range.",
+        "severity": "info"
+      },
+      "heroes": [
+        45
+      ]
+    },
+    {
+      "id": "custom-lane-pugna-ward",
+      "name": "Pugna: Nether Ward",
+      "enabled": true,
+      "category": "skills",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "change"
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "level",
+          "op": "ge",
+          "num": 2
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 420
+        },
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Take Nether Ward at level 2. Drop it as a trade starts, out of their hitting range: every spell they cast nearby hurts them. A few hits kill it, so don't place it early",
+        "speech": "Level two, take Nether Ward. Drop it as the trade starts.",
+        "severity": "info"
+      },
+      "once": true,
+      "heroes": [
+        45
+      ]
+    },
+    {
+      "id": "custom-lane-pugna-decrep",
+      "name": "Pugna: Decrepify",
+      "enabled": true,
+      "category": "skills",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "change"
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "level",
+          "op": "ge",
+          "num": 4
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 900
+        },
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Decrepify makes a unit unable to attack or be attacked. Use it on your carry when an attacker jumps him. On an enemy it stops your carry's hits too, so only use it there to land spells or to escape",
+        "speech": "Decrepify saves your carry from attackers. Don't use it on the enemy he's hitting.",
+        "severity": "info"
+      },
+      "once": true,
+      "heroes": [
+        45
+      ]
+    },
+    {
+      "id": "custom-lane-pugna-ult",
+      "name": "Pugna: Life Drain ready",
+      "enabled": true,
+      "category": "skills",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "change"
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "level",
+          "op": "ge",
+          "num": 6
+        },
+        {
+          "field": "ultimate_ready",
+          "op": "true"
+        },
+        {
+          "field": "clock",
+          "op": "le",
+          "num": 900
+        },
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Life Drain is up. It is channelled, so any stun ends it: wait until their stuns are used, then drain from far back. On an ally it heals him with your health, and it can't kill you",
+        "speech": "Life Drain is up. Wait for their stuns, then drain from the back.",
+        "severity": "info"
+      },
+      "once": true,
+      "heroes": [
+        45
+      ]
+    },
+    {
+      "id": "custom-lane-pugna-spam",
+      "name": "Pugna: they cast a lot",
+      "enabled": true,
+      "category": "skills",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "state",
+        "for": 1
+      },
+      "match": "any",
+      "if": [
+        {
+          "field": "lane_enemy",
+          "op": "true",
+          "arg": "zuus"
+        },
+        {
+          "field": "lane_enemy",
+          "op": "true",
+          "arg": "skywrath_mage"
+        },
+        {
+          "field": "lane_enemy",
+          "op": "true",
+          "arg": "bristleback"
+        },
+        {
+          "field": "lane_enemy",
+          "op": "true",
+          "arg": "batrider"
+        },
+        {
+          "field": "lane_enemy",
+          "op": "true",
+          "arg": "leshrac"
+        },
+        {
+          "field": "lane_enemy",
+          "op": "true",
+          "arg": "lina"
+        },
+        {
+          "field": "lane_enemy",
+          "op": "true",
+          "arg": "shadow_demon"
+        },
+        {
+          "field": "lane_enemy",
+          "op": "true",
+          "arg": "ringmaster"
+        },
+        {
+          "field": "lane_enemy",
+          "op": "true",
+          "arg": "dark_seer"
+        },
+        {
+          "field": "lane_enemy",
+          "op": "true",
+          "arg": "shredder"
+        }
+      ],
+      "then": {
+        "text": "Your lane enemy lives on his spells, so Nether Ward is at its best here. Put it down first, then trade. He has to stop casting or take the damage",
+        "speech": "They cast a lot. Ward first, then trade.",
+        "severity": "info"
+      },
+      "once": true,
+      "heroes": [
+        45
+      ]
+    },
+    {
+      "id": "custom-lane-pugna-tower",
+      "name": "Pugna: hit the tower",
+      "enabled": true,
+      "category": "map",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 615,
+        "every": 480,
+        "until": 2100
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Won a fight, or is a lane empty? Go hit the tower with Nether Blast. It damages buildings too, which most support spells do not",
+        "speech": "After a won fight, blast the tower. That's your strength.",
+        "severity": "info"
+      },
+      "heroes": [
+        45
+      ]
+    },
+    {
+      "id": "custom-lane-pugna-item",
+      "name": "Pugna: item order",
+      "enabled": true,
+      "category": "items",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 630
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Arcane Boots first, then Glimmer Cape, then Aether Lens. You run out of mana before anything else, then you need a way not to die, then range to stay far back",
+        "speech": "Arcane Boots, then Glimmer, then Aether Lens.",
+        "severity": "info"
+      },
+      "heroes": [
+        45
+      ]
+    },
+    {
+      "id": "custom-lane-pugna-deaths",
+      "name": "Pugna: 8 deaths",
+      "enabled": true,
+      "category": "survival",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "change"
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "deaths",
+          "op": "ge",
+          "num": 8
+        }
+      ],
+      "then": {
+        "text": "That's 8 deaths. In your last 30 Pugna games you averaged 8 deaths in wins and 11 in losses, so stop here. Cast from behind your cores and leave right after your spells",
+        "speech": "Eight deaths. Cast from behind your cores, then leave.",
+        "severity": "warn"
+      },
+      "once": true,
+      "heroes": [
+        45
+      ]
     },
     {
       "id": "custom-lane-alone",
