@@ -2390,7 +2390,7 @@
     },
     {
       "id": "custom-lane-q-obj",
-      "name": "Every 3 min: next objective",
+      "name": "Every 2 min: next objective",
       "enabled": true,
       "category": "map",
       "roles": [
@@ -2400,8 +2400,8 @@
       "when": {
         "type": "schedule",
         "first": 680,
-        "every": 720,
-        "until": 2400
+        "every": 480,
+        "until": 2700
       },
       "match": "all",
       "if": [
@@ -2419,7 +2419,7 @@
     },
     {
       "id": "custom-lane-q-pos",
-      "name": "Every 3 min: who to play with",
+      "name": "Every 2 min: who to play with",
       "enabled": true,
       "category": "map",
       "roles": [
@@ -2428,9 +2428,9 @@
       ],
       "when": {
         "type": "schedule",
-        "first": 860,
-        "every": 720,
-        "until": 2400
+        "first": 800,
+        "every": 480,
+        "until": 2700
       },
       "match": "all",
       "if": [
@@ -2448,7 +2448,7 @@
     },
     {
       "id": "custom-lane-q-wave",
-      "name": "Every 3 min: push a wave",
+      "name": "Every 2 min: push a wave",
       "enabled": true,
       "category": "map",
       "roles": [
@@ -2457,9 +2457,9 @@
       ],
       "when": {
         "type": "schedule",
-        "first": 1040,
-        "every": 720,
-        "until": 2400
+        "first": 920,
+        "every": 480,
+        "until": 2700
       },
       "match": "all",
       "if": [
@@ -2477,7 +2477,7 @@
     },
     {
       "id": "custom-lane-q-item",
-      "name": "Every 3 min: enemy items",
+      "name": "Every 2 min: enemy items",
       "enabled": true,
       "category": "map",
       "roles": [
@@ -2486,9 +2486,9 @@
       ],
       "when": {
         "type": "schedule",
-        "first": 1220,
-        "every": 720,
-        "until": 2400
+        "first": 1040,
+        "every": 480,
+        "until": 2700
       },
       "match": "all",
       "if": [
@@ -2501,7 +2501,7 @@
         "text": "Click their cores. A new Blink, BKB or silence changes where you stand and when you use your ultimate. Ask: what is new?",
         "speech": "Check their cores' items. A new item changes where you stand.",
         "severity": "info",
-        "ask": "Which item should I finish next against these enemies and the items they already have, and why?"
+        "ask": "Which enemy hero or item is the biggest problem for me right now, and what do I buy or do about it?"
       }
     },
     {
@@ -3658,6 +3658,87 @@
       "heroes": [
         45
       ]
+    },
+    {
+      "id": "custom-lane-outnumbered",
+      "name": "You are outnumbered",
+      "enabled": true,
+      "category": "survival",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "state",
+        "for": 2
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "outnumbered",
+          "op": "true"
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "clock",
+          "op": "ge",
+          "num": 600
+        }
+      ],
+      "then": {
+        "text": "More of them near you than of us. Step back toward a teammate now, because they only need one stun to start on you",
+        "speech": "More of them than us. Step back.",
+        "severity": "warn"
+      },
+      "cooldown": 75,
+      "max": 8
+    },
+    {
+      "id": "custom-lane-item",
+      "name": "Item choice coming up",
+      "enabled": true,
+      "category": "items",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "state",
+        "for": 3
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "next_item",
+          "op": "is_not",
+          "text": ""
+        },
+        {
+          "field": "next_item_gold",
+          "op": "le",
+          "num": 700
+        },
+        {
+          "field": "clock",
+          "op": "ge",
+          "num": 480
+        },
+        {
+          "field": "alive",
+          "op": "true"
+        }
+      ],
+      "then": {
+        "text": "Nearly there: {next_item}. Before you buy, check it still fits this game: who is killing you, and what have they bought?",
+        "speech": "Your next item is close. Check it still fits.",
+        "severity": "info",
+        "ask": "I can soon afford {next_item}. Is it still the best next item for this game? Judge by who is killing me, how my deaths happened, the enemy heroes and the items they have. Name one item and why, or tell me to save."
+      },
+      "each": "next_item",
+      "max": 6
     },
     {
       "id": "custom-lane-alone",
