@@ -91,6 +91,9 @@
   .enemy { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 6px;
     background: var(--panel-2); font-size: 13px; }
   .enemy img { width: 32px; height: 18px; border-radius: 3px; }
+  .enemy-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px; margin-bottom: 6px; }
+  .enemy-row input { width: 100%; min-width: 0; }
+  .enemy-row input.bad { border-color: var(--urgent); }
   .enemy small { color: var(--muted); font-size: 11px; }
   .notes { margin: 6px 0 2px; color: var(--warn, #e5a93b); font-size: 13px; }
   .notes div { margin: 2px 0; }
@@ -162,6 +165,12 @@
         <h2>Pick help <span class="muted" id="picks-sub"></span></h2>
         <div id="picks"></div>
         <button class="btn small" id="picks-ask" title="Ask the AI coach which hero to take">Ask the coach</button>
+      </section>
+      <section class="card" id="enemies-card">
+        <h2>Enemy heroes</h2>
+        <p class="hint">Type who you're against as they pick. The items are for what you see when you click on them; the rules and the AI coach use both.</p>
+        <div id="enemies-form"></div>
+        <datalist id="hero-list"></datalist>
       </section>
       <section class="card" id="briefing-card" hidden>
         <h2>Briefing <span id="briefing-sub"></span></h2>

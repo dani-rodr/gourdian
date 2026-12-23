@@ -88,7 +88,13 @@ type AlertSpec struct {
 	Advice  string `json:"advice,omitempty"`
 	// Habit names the mistake in your statistics; empty uses the rule's name.
 	Habit string `json:"habit,omitempty"`
+	// Ask is a question put to the AI coach when the rule fires. The alert is spoken at once
+	// and the answer follows; without a connected coach only the alert is heard.
+	Ask string `json:"ask,omitempty"`
 }
+
+// maxAsk keeps a rule's question to the coach to a few sentences.
+const maxAsk = 500
 
 // RuleOverride changes a built-in rule without replacing it. Spec is set when the player
 // edited the rule itself; the shipped one is then only used by "Reset to default".
@@ -116,6 +122,8 @@ func (r RuleSpec) Validate() error {
 		return fmt.Errorf("unknown severity %q", r.Then.Severity)
 	case r.Match != "all" && r.Match != "any":
 		return errors.New(`conditions must match "all" or "any"`)
+	case len([]rune(r.Then.Ask)) > maxAsk:
+		return fmt.Errorf("the question for the coach can be %d characters at most", maxAsk)
 	case r.Cooldown < 0 || r.When.For < 0 || r.Max < 0:
 		return errors.New("times can't be negative")
 	}
@@ -173,7 +181,7 @@ func (r RuleSpec) Validate() error {
 			return fmt.Errorf("condition %d: %q can't be compared with %q", i+1, f.Label, c.Op)
 		}
 	}
-	for _, m := range templateField.FindAllStringSubmatch(r.Then.Text+" "+r.Then.Speech, -1) {
+	for _, m := range templateField.FindAllStringSubmatch(r.Then.Text+" "+r.Then.Speech+" "+r.Then.Ask, -1) {
 		if _, ok := fieldIndex[m[1]]; !ok && !slices.Contains(templateExtras, m[1]) {
 			return fmt.Errorf("{%s} in the alert text isn't a value the rule knows", m[1])
 		}
@@ -359,6 +367,7 @@ func (c *Ctx) fireSpec(spec *RuleSpec, key string, extras map[string]string) {
 		c.out[len(c.out)-1].SpeechEN = c.render(line, extras)
 		c.Settings.Language = lang
 	}
+	c.out[len(c.out)-1].Ask = strings.TrimSpace(c.render(spec.Then.Ask, extras))
 	if spec.Then.Silent {
 		c.out[len(c.out)-1].Quiet = true
 	}

@@ -28,10 +28,12 @@ type State struct {
 	Items     map[string]Item    `json:"items,omitempty"`
 	Events    []Event            `json:"events,omitempty"`
 	Auth      *Auth              `json:"auth,omitempty"`
-	// Buildings and Draft only arrive in some game modes; Dota sends the player nothing about
-	// enemy heroes' positions or items.
+	// Buildings and Draft only arrive in some game modes. Dota sends the player nothing about
+	// enemy heroes' items, health or levels, and their positions only as Minimap has them.
 	Buildings map[string]map[string]Building `json:"buildings,omitempty"`
 	Draft     *Draft                         `json:"draft,omitempty"`
+	// Minimap is every icon on the player's own minimap, by an id Dota makes up each time.
+	Minimap map[string]Blip `json:"minimap,omitempty"`
 }
 
 // Building is one tower, barracks, shrine or ancient.

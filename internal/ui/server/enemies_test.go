@@ -1,0 +1,88 @@
+package server
+
+import (
+	"slices"
+	"testing"
+
+	"gourdian/internal/coaching/coach"
+	"gourdian/internal/sys/config"
+)
+
+func heroNumber(id int) string { return map[int]string{2: "Axe", 7: "Earthshaker"}[id] }
+
+func TestEnemyNotesBelongToOneMatch(t *testing.T) {
+	var n enemyNotes
+	n.set("", []enemyNote{{ID: 2, Items: "Blink Dagger"}, {ID: 7}})
+	if got := n.heroes("m1"); !slices.Equal(got, []int{2, 7}) {
+		t.Fatalf("notes made before the match should join it: %v", got)
+	}
+	if got := n.itemLines("m1", heroNumber); !slices.Equal(got, []string{"Axe: Blink Dagger"}) {
+		t.Errorf("items = %q", got)
+	}
+	if got := n.heroes("m2"); got != nil {
+		t.Errorf("another match inherited %v", got)
+	}
+}
+
+func TestEnemyNotesAfterAMatchAreForTheNextOne(t *testing.T) {
+	var n enemyNotes
+	n.set("m1", []enemyNote{{ID: 2}})
+	n.clear("m1")
+	if got := n.heroes("m1"); got != nil {
+		t.Fatalf("a finished match kept %v", got)
+	}
+	n.set("m1", []enemyNote{{ID: 7}}) // Dota still shows m1 on the post-game screen
+	if got := n.heroes("m1"); !slices.Equal(got, []int{7}) {
+		t.Errorf("the page lost what was just typed: %v", got)
+	}
+	if got := n.heroes("m2"); !slices.Equal(got, []int{7}) {
+		t.Errorf("the next match got %v", got)
+	}
+}
+
+func TestTypedEnemiesReachTheLineup(t *testing.T) {
+	srv, _, _ := newTestServer(t, nil)
+	srv.enemies.set("m1", []enemyNote{{ID: 2}, {ID: 7}})
+	if _, theirs := srv.lineup("m1"); !slices.Equal(theirs, []int{2, 7}) {
+		t.Errorf("line-up = %v", theirs)
+	}
+	if _, theirs := srv.sides("m1"); !slices.Equal(theirs, []int{2, 7}) {
+		t.Errorf("pick board = %v", theirs)
+	}
+}
+
+func TestAQuestionIsAskedAheadOfTheInterval(t *testing.T) {
+	set := config.AISettings{Interval: 180, MaxPerMatch: 3}
+	var a aiState
+	due := func(clock int, died, question bool) string {
+		reason, _ := a.due("m1", clock, died, question, true, set)
+		return reason
+	}
+	if got := due(-60, false, true); got != reasonQuestion {
+		t.Fatalf("a question before the horn: %q", got)
+	}
+	if got := due(-50, false, true); got != "" {
+		t.Errorf("a second question ten seconds later was asked: %q", got)
+	}
+	if got := due(200, true, true); got != reasonQuestion {
+		t.Errorf("a question should win over a death: %q", got)
+	}
+	if got := due(230, false, false); got != "" {
+		t.Errorf("a check-in came right after a question: %q", got)
+	}
+	if got := due(400, false, true); got != reasonQuestion {
+		t.Errorf("third: %q", got)
+	}
+	if got := due(600, false, true); got != "" {
+		t.Errorf("the match cap was ignored: %q", got)
+	}
+}
+
+func TestMapHeroesGetReadableNames(t *testing.T) {
+	srv, _, _ := newTestServer(t, nil)
+	m := &coach.MapFacts{Enemies: []coach.MapHero{{Name: "npc_dota_hero_legion_commander"}}}
+	srv.nameMapHeroes(m)
+	if m.Enemies[0].Name != "legion commander" {
+		t.Errorf("name = %q", m.Enemies[0].Name)
+	}
+}

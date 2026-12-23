@@ -37,7 +37,7 @@ func TestLiveCoachOnStormSpirit(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	tips, err := Suggest(ctx, claude, config.AIChoice{Provider: "claude", Model: "sonnet", Effort: "low"}, config.AISettings{}, "en", prompt, false)
+	tips, err := Suggest(ctx, claude, config.AIChoice{Provider: "claude", Model: "sonnet", Effort: "low"}, config.AISettings{}, "en", prompt, Sees{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -52,8 +52,12 @@ func (s *Server) sides(matchID string) (ours, theirs []int) {
 	b := &s.draft
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	typed := s.enemies.heroes(matchID)
 	if b.matchID != matchID || time.Since(b.at) > draftFresh {
-		return nil, nil
+		return nil, typed
+	}
+	if len(typed) > 0 {
+		return slices.Clone(b.ours.kept), typed
 	}
 	return slices.Clone(b.ours.kept), slices.Clone(b.theirs.kept)
 }
@@ -73,13 +77,17 @@ func (s *Server) keepLineup(matchID string) {
 }
 
 // lineup is who each side took in the draft that became this match, the player's own hero
-// included, or nothing when the screen wasn't read.
+// included, or nothing when the screen wasn't read. Enemies the player typed in come first.
 func (s *Server) lineup(matchID string) (ours, theirs []int) {
 	b := &s.draft
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	typed := s.enemies.heroes(matchID)
 	if matchID == "" || b.played != matchID {
-		return nil, nil
+		return nil, typed
+	}
+	if len(typed) > 0 {
+		return slices.Clone(b.ours.kept), typed
 	}
 	return slices.Clone(b.ours.kept), slices.Clone(b.theirs.kept)
 }

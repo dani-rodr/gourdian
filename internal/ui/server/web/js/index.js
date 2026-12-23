@@ -1,6 +1,7 @@
 import { $, esc, clockStr, imgURL, ROLE_NAMES, CATEGORY_NAMES, api, toast, t, tp, sayInBrowser, events, onSettings, saveSettings, positionButtons, cfg } from './app.js';
 
 let snap = null, tips = [], voiceUnlocked = false, calloutTimer = null;
+let enemyIds = {}, enemyMatch = null, enemiesTried = 0;
 
 // Only one dashboard tab may speak, or every tip is heard twice: a localStorage heartbeat
 // hands the voice to the tab last looked at, and another takes over if it closes.
@@ -387,7 +388,7 @@ function renderAll() {
   const focus = snap && snap.focus;
   $('focus-line').hidden = !focus;
   $('focus-text').textContent = focus || '';
-  renderPicks(snap && snap.picks); renderDrill(); renderBriefing(); renderSetup(); renderHeader(); renderHero(); renderPace(); renderTimers(); renderItems(); renderBuild(); renderSkills(); renderSources();
+  enemiesFollowMatch(); renderPicks(snap && snap.picks); renderDrill(); renderBriefing(); renderSetup(); renderHeader(); renderHero(); renderPace(); renderTimers(); renderItems(); renderBuild(); renderSkills(); renderSources();
 }
 
 positionButtons($('positions'));
@@ -510,5 +511,41 @@ $('matches').addEventListener('click', async (e) => {
     await Promise.all([loadMMR(), loadHistory()]);
   } catch (err) { toast(err.message, true); e.target.disabled = false; }
 });
+// The enemy heroes and the items seen on them, typed in by the player. It is read again when
+// the match changes, and never while the player is typing.
+async function loadEnemies() {
+  try {
+    const got = await api('/api/enemies');
+    enemyIds = Object.fromEntries(got.heroes.map((h) => [h.name.toLowerCase(), h.id]));
+    $('hero-list').innerHTML = got.heroes.map((h) => `<option value="${esc(h.name)}">`).join('');
+    const name = (id) => (got.heroes.find((h) => h.id === id) || {}).name || '';
+    $('enemies-form').innerHTML = [0, 1, 2, 3, 4].map((i) => {
+      const e = got.enemies[i] || {};
+      return `<div class="enemy-row"><input list="hero-list" data-hero value="${esc(name(e.id))}" placeholder="${esc(t('Hero'))}" aria-label="${esc(t('Hero'))} ${i + 1}">` +
+        `<input data-items maxlength="120" value="${esc(e.items || '')}" placeholder="${esc(t('Items seen, such as Blink Dagger'))}" aria-label="${esc(t('Items'))} ${i + 1}"></div>`;
+    }).join('');
+  } catch (e) { /* the card comes back with the next match */ }
+}
+
+$('enemies-form').addEventListener('change', async () => {
+  const enemies = [];
+  for (const row of $('enemies-form').querySelectorAll('.enemy-row')) {
+    const hero = row.querySelector('[data-hero]'), name = hero.value.trim().toLowerCase();
+    hero.classList.toggle('bad', !!name && !enemyIds[name]);
+    if (enemyIds[name]) enemies.push({ id: enemyIds[name], items: row.querySelector('[data-items]').value });
+  }
+  try { await api('/api/enemies', { method: 'PUT', body: { enemies } }); } catch (e) { toast(e.message, true); }
+});
+
+function enemiesFollowMatch() {
+  const id = (snap && snap.match_id) || '';
+  // The hero names can still be loading when the page opens, so an empty list is asked for again.
+  const waiting = !Object.keys(enemyIds).length && Date.now() - enemiesTried > 5000;
+  if ((id === enemyMatch && !waiting) || $('enemies-form').contains(document.activeElement)) return;
+  enemyMatch = id;
+  enemiesTried = Date.now();
+  loadEnemies();
+}
+
 events.onOpen(() => api('/api/mmr/prompt').then((p) => { mmrAsk = p; renderMMRPrompt(); }).catch(() => {}));
 events.start();

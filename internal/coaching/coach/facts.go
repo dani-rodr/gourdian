@@ -22,6 +22,8 @@ type MatchFacts struct {
 	HasAegis              bool
 	Neutral               string
 	Parts                 []PartsFact
+	// Map is what the minimap shows, or nil when Dota didn't send one.
+	Map *MapFacts
 }
 
 type AbilityFact struct {
@@ -63,6 +65,7 @@ func (e *Engine) Facts(role string) MatchFacts {
 	if key, drop := m.buildingDrop(nil); drop >= 5 {
 		f.UnderAttack = fmt.Sprintf("%s (lost %d%% in the last 5s)", buildingLabel(key), drop)
 	}
+	f.Map = mapFacts(s)
 	f.Abilities = abilityFacts(s)
 	f.SkillPoints = m.skills.spare()
 	for _, it := range s.ItemsIn(gsi.Inventory, gsi.Backpack) {

@@ -83,6 +83,7 @@ type Server struct {
 	picks   pickCache
 	draft   draftBoard
 	ai      aiState
+	enemies enemyNotes
 	voice   voiceState
 	overlay overlayReport
 	alerts  alertQueue
@@ -209,6 +210,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/picks/ask", s.handlePicksAsk)
 	mux.HandleFunc("POST /api/draft", s.handleDraftSeen)
 	mux.HandleFunc("GET /api/heroes", s.handleHeroNames)
+	mux.HandleFunc("GET /api/enemies", s.handleEnemies)
+	mux.HandleFunc("PUT /api/enemies", s.handleSaveEnemies)
 	mux.HandleFunc("GET /api/reviews", s.handleReviews)
 	mux.HandleFunc("POST /api/matches/{id}/review", s.handleReviewMatch)
 	mux.HandleFunc("POST /api/voice/test", s.handleVoiceTest)
@@ -357,6 +360,7 @@ func (s *Server) handleGSI(w http.ResponseWriter, r *http.Request) {
 	}
 	if m := res.Finished; m != nil {
 		s.recordMatch(m, cfg.Settings)
+		s.enemies.clear(m.MatchID)
 	}
 	s.maybeAskAI(&st, matchID, res, cfg.Settings)
 	s.dirty.Store(true)

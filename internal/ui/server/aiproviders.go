@@ -226,7 +226,7 @@ func (s *Server) handleProviderTest(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), aiTimeout)
 	defer cancel()
 	started := time.Now()
-	tips, err := prompts.Suggest(ctx, p, choice, set.AI, set.Language, prompt, false)
+	tips, err := prompts.Suggest(ctx, p, choice, set.AI, set.Language, prompt, prompts.Sees{})
 	if err != nil {
 		if k := ai.KindOf(err); k == ai.ErrAuth || k == ai.ErrLimit {
 			s.providers.Check(s.bg.Context(), choice.Provider)

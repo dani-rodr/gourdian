@@ -193,6 +193,7 @@ function renderCustom() {
         <select id="c-insert" aria-label="Insert a value"><option value="">Insert value…</option>${data.fields.filter((f) => !f.arg).map((f) => `<option value="${f.id}">${esc(f.label)}</option>`).join('')}${w.type === 'schedule' ? '<option value="at">Scheduled time</option><option value="in">Seconds until it</option>' : ''}${w.type === 'after' ? '<option value="at">The time it fires</option><option value="since">Seconds since the event</option>' : ''}</select></div>
       <div class="line"><label>Say</label><input id="c-speech" value="${esc(r.then.speech || '')}" placeholder="same as the text" style="flex:1" ${r.then.silent ? 'disabled' : ''}>
         <label><input type="checkbox" id="c-silent" ${r.then.silent ? 'checked' : ''}> don't speak</label></div>
+      <div class="line"><label>Ask</label><input id="c-ask" value="${esc(r.then.ask || '')}" maxlength="500" placeholder="optional: a question for the AI coach, answered a few seconds later" style="flex:1"></div>
       <div class="line"><label>As</label><select id="c-sev">${SEVERITY.map(([v, n]) => `<option value="${v}" ${v === r.then.severity ? 'selected' : ''}>${n}</option>`).join('')}</select>
         <label><input type="checkbox" id="c-mistake" ${r.then.mistake ? 'checked' : ''}> count as a mistake</label>
         ${r.then.mistake ? `<input id="c-advice" value="${esc(r.then.advice || '')}" placeholder="advice shown in your habits" style="flex:1">` : ''}</div>
@@ -283,6 +284,7 @@ function bindCustom() {
     e.target.value = '';
   });
   $('c-speech').addEventListener('input', (e) => { r.then.speech = e.target.value; });
+  $('c-ask').addEventListener('input', (e) => { r.then.ask = e.target.value; });
   $('c-silent').addEventListener('change', (e) => { r.then.silent = e.target.checked; rerender(); });
   $('c-sev').addEventListener('change', (e) => { r.then.severity = e.target.value; });
   $('c-mistake').addEventListener('change', (e) => { r.then.mistake = e.target.checked; rerender(); });

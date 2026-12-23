@@ -1,0 +1,98 @@
+package coach
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"gourdian/internal/game/gsi"
+)
+
+// A feed as Dota writes it: the player top as Lich, one ally beside them, one far away, an
+// enemy in sight and creeps of both teams and the jungle.
+const minimapFeed = `{"player":{"team_name":"radiant"},"hero":{"name":"npc_dota_hero_lich","alive":true,"xpos":-6400,"ypos":2700},"minimap":{
+ "o1":{"xpos":-6400,"ypos":2700,"image":"minimap_herocircle_self","team":2,"unitname":"npc_dota_hero_lich"},
+ "o2":{"xpos":-6000,"ypos":3000,"image":"minimap_herocircle","team":2,"unitname":"npc_dota_hero_juggernaut"},
+ "o3":{"xpos":6200,"ypos":-3000,"image":"minimap_herocircle","team":2,"unitname":"npc_dota_hero_axe"},
+ "o4":{"xpos":-1700,"ypos":5800,"image":"minimap_enemyicon","team":3,"unitname":"npc_dota_hero_earthshaker"},
+ "o5":{"xpos":-1600,"ypos":5900,"image":"minimap_enemyicon","team":3,"unitname":"npc_dota_hero_earthshaker"},
+ "o6":{"xpos":-6300,"ypos":5200,"image":"minimap_creep","team":2,"unitname":"npc_dota_creep_goodguys_melee"},
+ "o7":{"xpos":300,"ypos":5900,"image":"minimap_creep","team":2,"unitname":"npc_dota_creep_goodguys_melee"},
+ "o8":{"xpos":500,"ypos":500,"image":"minimap_creep","team":3,"unitname":"npc_dota_creep_badguys_melee"},
+ "o9":{"xpos":6100,"ypos":4000,"image":"minimap_creep","team":4,"unitname":"npc_dota_neutral_kobold"}}}`
+
+func feed(t *testing.T, raw string) *gsi.State {
+	t.Helper()
+	var s gsi.State
+	if err := json.Unmarshal([]byte(raw), &s); err != nil {
+		t.Fatal(err)
+	}
+	return &s
+}
+
+func TestMinimapFacts(t *testing.T) {
+	f := mapFacts(feed(t, minimapFeed))
+	if f == nil || f.Zone != "top lane, on the player's own half" {
+		t.Fatalf("facts = %+v", f)
+	}
+	if len(f.Allies) != 2 || f.Allies[0].Name != "npc_dota_hero_juggernaut" || f.Allies[0].Distance != 500 || !strings.HasPrefix(f.Allies[1].Zone, "bottom lane") {
+		t.Errorf("allies = %+v", f.Allies)
+	}
+	if len(f.Enemies) != 1 || f.Enemies[0].Name != "npc_dota_hero_earthshaker" {
+		t.Errorf("an illusion should not make a second enemy: %+v", f.Enemies)
+	}
+	if len(f.Waves) != 1 || f.Waves[0] != (WaveFact{"top", "on the enemy half"}) {
+		t.Errorf("waves = %+v, want only the player's own creeps", f.Waves)
+	}
+}
+
+func TestTheMinimapReadsTheSameFromDire(t *testing.T) {
+	if z := zone(6000, 6000, 3); z != "in the player's own base" {
+		t.Errorf("zone = %q", z)
+	}
+	if z := zone(-6400, 2700, 3); z != "top lane, on the enemy half" {
+		t.Errorf("zone = %q", z)
+	}
+}
+
+func TestAlone(t *testing.T) {
+	s := feed(t, minimapFeed)
+	if alone(s) {
+		t.Error("an ally stands beside the player")
+	}
+	delete(s.Minimap, "o2")
+	if !alone(s) {
+		t.Error("the nearest ally is across the map")
+	}
+	s.Hero.Alive = false
+	if alone(s) {
+		t.Error("a dead player isn't alone")
+	}
+	s.Hero.Alive, s.Minimap = true, nil
+	if alone(s) || mapFacts(s) != nil {
+		t.Error("without a minimap nobody knows")
+	}
+}
+
+func TestARuleCarriesItsQuestion(t *testing.T) {
+	spec := RuleSpec{ID: "custom-ask", Name: "Leave lane", Category: "map", Enabled: true, Match: "all",
+		When: Trigger{Type: WhenSchedule, First: 60},
+		Then: AlertSpec{Text: "Think", Severity: "info", Ask: "At {clock}, where should I go?"}}
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	e := customEngine(t, spec)
+	asked := ""
+	for _, tip := range play(e, settings("hard"), 50, 70, nil) {
+		asked += tip.Ask
+	}
+	if asked != "At 1:00, where should I go?" {
+		t.Errorf("asked %q", asked)
+	}
+	for _, bad := range []string{"What about {nonsense}?", strings.Repeat("a", maxAsk+1)} {
+		spec.Then.Ask = bad
+		if spec.Validate() == nil {
+			t.Errorf("accepted %.30q", bad)
+		}
+	}
+}

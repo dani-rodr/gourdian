@@ -793,19 +793,19 @@ func TestTheCoachStopsAskingAtTheCap(t *testing.T) {
 	set := config.AISettings{Interval: 180, MaxPerMatch: 2}
 	asked := 0
 	for clock := 180; clock <= 3600; clock += 180 {
-		if reason, _ := a.due("m1", clock, false, true, set); reason != "" {
+		if reason, _ := a.due("m1", clock, false, false, true, set); reason != "" {
 			asked++
 		}
 	}
 	if asked != 2 {
 		t.Errorf("asked %d times in a match capped at 2", asked)
 	}
-	if reason, _ := a.due("m2", 180, false, true, set); reason == "" {
+	if reason, _ := a.due("m2", 180, false, false, true, set); reason == "" {
 		t.Error("the cap carried over into the next match")
 	}
 	set.MaxPerMatch, asked = 0, 0
 	for clock := 180; clock <= 3600; clock += 180 {
-		if reason, _ := a.due("m3", clock, false, true, set); reason != "" {
+		if reason, _ := a.due("m3", clock, false, false, true, set); reason != "" {
 			asked++
 		}
 	}

@@ -36,6 +36,7 @@ type Tip struct {
 	SpeechEN string    `json:"-"`
 	Habit    bool      `json:"habit"`
 	Quiet    bool      `json:"quiet,omitempty"` // shown but not spoken
+	Ask      string    `json:"-"`               // what the rule wants the AI coach to answer
 	Clock    int       `json:"clock"`
 	At       time.Time `json:"at"`
 }

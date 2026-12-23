@@ -42,7 +42,53 @@ The player sees only their own hero, so never invent enemy heroes, positions or 
 
 const seesTheLineup = `
 
-You are given the heroes on each team that the trainer read off the player's screen during the draft. Use them: which items from the build answer those enemy heroes, which of them the player's hero must respect or can pressure, and what their own team lacks. Name only heroes from that line-up, and say which one an answer is for. The names are all you know about them: never invent where an enemy is, what they carry, their level or how they are doing.`
+You are given the heroes on each team that the trainer read off the player's screen during the draft. Use them: which items from the build answer those enemy heroes, which of them the player's hero must respect or can pressure, and what their own team lacks. Name only heroes from that line-up, and say which one an answer is for.`
+
+const namesAreAll = ` The names are all you know about them: never invent where an enemy is, what they carry, their level or how they are doing.`
+
+const seesTheMap = `
+
+You are given what the player's own minimap showed when the data was taken: where the player and their allies stood, and only the enemies in sight. Everyone has moved a little since, so use it for the shape of the game, such as who is near enough to help, which lane is pushed and which side of the map is safe, and not to call a fight. An enemy who isn't listed is out of sight: treat them as a danger, and never say where they are.`
+
+const seesNotedItems = `
+
+You are given the items the player noted on some enemy heroes. They were true when the player looked and may be out of date. Never invent an enemy's other items, level or health.`
+
+// answersAQuestion loosens the live prompt for a rule that asks something: the player wants the
+// decision and its reason, which twenty words can't hold.
+const answersAQuestion = `
+
+This time the player set up a question to be answered at this moment; it is given as "Question to answer". Answer it in exactly one suggestion of at most 35 words, whatever was said about length and about returning none: first the decision, then the reason from this match, so the player learns to make the call themselves. If the data can't settle it, say which one thing to look at on the screen and what each case means.`
+
+// Sees is what this request can tell the coach, which decides what it is told not to make up.
+type Sees struct{ Lineup, Map, Items, Question bool }
+
+// Sees looks through the input for what is there.
+func (in Input) Sees() Sees {
+	return Sees{Lineup: len(in.Enemies) > 0, Map: in.Facts.Map != nil, Items: len(in.EnemyItems) > 0, Question: in.Question != ""}
+}
+
+func liveSystem(sees Sees) string {
+	system := liveSystemPrompt
+	switch {
+	case sees.Lineup && !sees.Map && !sees.Items:
+		system += seesTheLineup + namesAreAll
+	case sees.Lineup:
+		system += seesTheLineup
+	case !sees.Map && !sees.Items:
+		system += blindToTheLineup
+	}
+	if sees.Map {
+		system += seesTheMap
+	}
+	if sees.Items {
+		system += seesNotedItems
+	}
+	if sees.Question {
+		system += answersAQuestion
+	}
+	return system
+}
 
 const liveSchema = `{"type":"object","properties":{"tips":{"type":"array","items":{"type":"string"},"minItems":0,"maxItems":2}},"required":["tips"],"additionalProperties":false}`
 
@@ -117,6 +163,10 @@ type Input struct {
 	// Allies and Enemies are the other heroes in the match, read off the screen during the
 	// draft; empty when it wasn't read. Either can be short of the whole side.
 	Allies, Enemies []string
+	// EnemyItems is what the player wrote down about enemy items, one "Axe: Blink Dagger" each.
+	EnemyItems []string
+	// Question is what a rule asked the coach to answer; Reason is why it is asked otherwise.
+	Question string
 }
 
 type ReviewInput struct {
@@ -216,6 +266,9 @@ func Prompt(in Input) string {
 		w.line("%s", line)
 	}
 	w.line("Why you're being asked: %s", in.Reason)
+	if in.Question != "" {
+		w.line("Question to answer: %s", in.Question)
+	}
 	w.heroFacts(in.Hero)
 	f := in.Facts
 	w.line("Role: %s. Team: %s. Clock %s (%s), %s.", dota.RoleName(in.Role, "en"), s.Team, dota.Clock(s.Clock), dayNight(s.Daytime), stage(s.Clock))
@@ -226,6 +279,10 @@ func Prompt(in Input) string {
 			w.line("The player's allies%s: %s.", readShort(len(in.Allies), 4), strings.Join(in.Allies, ", "))
 		}
 	}
+	if len(in.EnemyItems) > 0 {
+		w.line("Enemy items the player has noted: %s.", strings.Join(in.EnemyItems, "; "))
+	}
+	w.mapFacts(f.Map)
 	if len(f.LostBuildings) > 0 {
 		w.line("The player's team has lost: %s.", strings.Join(f.LostBuildings, ", "))
 	}
@@ -369,6 +426,50 @@ func Prompt(in Input) string {
 	}
 	writeContext(&w, in.Context)
 	return w.String()
+}
+
+func (w *writer) mapFacts(m *coach.MapFacts) {
+	if m == nil {
+		return
+	}
+	heroes := func(list []coach.MapHero) string {
+		out := make([]string, len(list))
+		for i, h := range list {
+			out[i] = fmt.Sprintf("%s %s (%s)", h.Name, howFar(h.Distance), h.Zone)
+		}
+		return strings.Join(out, "; ")
+	}
+	w.line("The player is %s.", m.Zone)
+	if len(m.Allies) > 0 {
+		w.line("Allies on the minimap: %s.", heroes(m.Allies))
+	} else {
+		w.line("No living ally shows on the minimap.")
+	}
+	if len(m.Enemies) > 0 {
+		w.line("Enemies in sight: %s.", heroes(m.Enemies))
+	} else {
+		w.line("No enemy hero is in sight.")
+	}
+	var waves []string
+	for _, x := range m.Waves {
+		waves = append(waves, x.Lane+" "+x.Where)
+	}
+	if len(waves) > 0 {
+		w.line("The front of the player's creeps: %s.", strings.Join(waves, "; "))
+	}
+}
+
+// howFar puts map units into words, which the coach can say aloud.
+func howFar(d int) string {
+	switch {
+	case d < 900:
+		return "right beside them"
+	case d < 1800:
+		return "close enough to help"
+	case d < 4000:
+		return "a short walk away"
+	}
+	return "far away"
 }
 
 // readShort says when the screen gave up fewer heroes than a side has.
@@ -531,15 +632,11 @@ func writeContext(w *writer, c Context) {
 }
 
 // Suggest asks for one or two live tips.
-func Suggest(ctx context.Context, p ai.Provider, choice config.AIChoice, set config.AISettings, lang, prompt string, seesLineup bool) ([]string, error) {
+func Suggest(ctx context.Context, p ai.Provider, choice config.AIChoice, set config.AISettings, lang, prompt string, sees Sees) ([]string, error) {
 	var out struct {
 		Tips []string `json:"tips"`
 	}
-	system := liveSystemPrompt + blindToTheLineup
-	if seesLineup {
-		system = liveSystemPrompt + seesTheLineup
-	}
-	req := ai.Request{System: withInstructions(system, set, lang), Prompt: prompt, Schema: liveSchema, Model: choice.Model, Effort: choice.Effort}
+	req := ai.Request{System: withInstructions(liveSystem(sees), set, lang), Prompt: prompt, Schema: liveSchema, Model: choice.Model, Effort: choice.Effort}
 	if err := complete(ctx, p, req, &out); err != nil {
 		return nil, err
 	}

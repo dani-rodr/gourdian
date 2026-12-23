@@ -7,6 +7,7 @@ import (
 	"maps"
 	"net/http"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -26,6 +27,9 @@ const (
 	reviewTimeout  = 3 * time.Minute
 	aiFirstAsk     = 180
 	aiDeathSpacing = 45
+	// aiQuestionSpacing keeps rules that fire together, or one that fires too often, from
+	// sending the coach a stream of questions.
+	aiQuestionSpacing = 20
 )
 
 // noticeAIProblem tells the player about a paused coach on the HUD and by voice, but only in a
@@ -83,18 +87,27 @@ func (s *Server) maybeAskAI(st *gsi.State, matchID string, res coach.Result, set
 		s.noticeAIProblem()
 	}
 	died := slices.ContainsFunc(res.Tips, func(t coach.Tip) bool { return t.Rule == "death" })
-	reason, capped := s.ai.due(matchID, st.Map.ClockTime, died, s.providers.Ready(), set.AI)
+	question := ""
+	for _, t := range res.Tips {
+		question = cmp.Or(question, t.Ask)
+	}
+	reason, capped := s.ai.due(matchID, st.Map.ClockTime, died, question != "", s.providers.Ready(), set.AI)
 	if capped {
 		s.log.Info("the AI coach has reached its cap for this match; it now answers only when asked", "cap", set.AI.MaxPerMatch)
 	}
+	if reason != reasonQuestion {
+		question = ""
+	}
 	if reason != "" {
-		s.askAI(reason, matchID, set, true)
+		s.askAI(reason, question, matchID, set, true)
 	}
 }
 
+const reasonQuestion = "one of the player's rules asked you a question"
+
 // due says why the coach should be asked now, or "" when it shouldn't, and counts the ask
 // against the match's cap; capped is true on the ask that reaches it.
-func (a *aiState) due(matchID string, clock int, died, ready bool, set config.AISettings) (reason string, capped bool) {
+func (a *aiState) due(matchID string, clock int, died, question, ready bool, set config.AISettings) (reason string, capped bool) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.matchID != matchID {
@@ -105,6 +118,8 @@ func (a *aiState) due(matchID string, clock int, died, ready bool, set config.AI
 	switch {
 	case !ready || a.busy.Load():
 	case limit > 0 && a.asks >= limit:
+	case question && (!a.asked || clock-a.lastAsk >= aiQuestionSpacing):
+		reason = reasonQuestion
 	case died && (!a.asked || clock-a.lastAsk >= aiDeathSpacing):
 		reason = "the player just died, so they have time to listen and shop"
 	case clock >= aiFirstAsk && (!a.asked || clock-a.lastAsk >= set.Interval):
@@ -119,12 +134,13 @@ func (a *aiState) due(matchID string, clock int, died, ready bool, set config.AI
 }
 
 // askAI drops live answers that arrive after the match ended; answers the player asked for are always shown.
-func (s *Server) askAI(reason, matchID string, set config.Settings, live bool) bool {
+func (s *Server) askAI(reason, question, matchID string, set config.Settings, live bool) bool {
 	provider, choice, ok := s.providers.Pick(set.AI.Live, set.AI)
 	if !ok || !s.ai.busy.CompareAndSwap(false, true) {
 		return false
 	}
 	in := s.aiInput(reason, matchID, set)
+	in.Question = question
 	prompt := prompts.Prompt(in)
 	s.ai.usage.live.Add(1)
 	s.ai.usage.thisMatch.Add(1)
@@ -135,7 +151,7 @@ func (s *Server) askAI(reason, matchID string, set config.Settings, live bool) b
 		ctx, cancel := context.WithTimeout(ctx, aiTimeout)
 		defer cancel()
 		started := time.Now()
-		suggestions, err := prompts.Suggest(ctx, provider, choice, set.AI, set.Language, prompt, len(in.Enemies) > 0)
+		suggestions, err := prompts.Suggest(ctx, provider, choice, set.AI, set.Language, prompt, in.Sees())
 		if err != nil {
 			s.log.Warn("AI coach failed", "provider", provider.Info().ID, "err", err)
 			s.providers.Failed(provider, err)
@@ -236,8 +252,26 @@ func (s *Server) aiInput(reason, matchID string, set config.Settings) prompts.In
 	}
 	if snap.Hero != nil && snap.InMatch {
 		in.Allies, in.Enemies = s.lineupNames(matchID, snap.Hero.ID)
+		in.EnemyItems = s.enemies.itemLines(matchID, s.data.HeroName)
 	}
+	s.nameMapHeroes(in.Facts.Map)
 	return in
+}
+
+// nameMapHeroes puts the names players know in place of Dota's own, such as npc_dota_hero_furion.
+func (s *Server) nameMapHeroes(m *coach.MapFacts) {
+	if m == nil {
+		return
+	}
+	names := map[string]string{}
+	for _, h := range s.data.Heroes() {
+		names[h.Name] = h.LocalizedName
+	}
+	for _, side := range [][]coach.MapHero{m.Allies, m.Enemies} {
+		for i, h := range side {
+			side[i].Name = cmp.Or(names[h.Name], strings.ReplaceAll(strings.TrimPrefix(h.Name, "npc_dota_hero_"), "_", " "))
+		}
+	}
 }
 
 // reviewMatch skips simulated and practice matches unless forced, so they don't spend subscription usage.
@@ -337,7 +371,7 @@ func (s *Server) handleAIAsk(w http.ResponseWriter, r *http.Request) {
 	if !snap.InMatch {
 		reason = "the player asked for advice after the match; focus on what to do differently next game"
 	}
-	if !s.askAI(reason, snap.MatchID, set, false) {
+	if !s.askAI(reason, "", snap.MatchID, set, false) {
 		http.Error(w, "the coach is still answering the previous question", http.StatusConflict)
 		return
 	}

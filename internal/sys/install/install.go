@@ -130,6 +130,7 @@ func Render(uri, token string) string {
 		"events"    "1"
 		"buildings" "1"
 		"draft"     "1"
+		"minimap"   "1"
 	}
 }
 `, uri, token)
