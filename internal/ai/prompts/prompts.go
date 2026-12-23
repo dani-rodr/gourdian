@@ -385,7 +385,8 @@ func Prompt(in Input) string {
 		w.line("Build still to get, in order: %s.", strings.Join(next[:min(4, len(next))], ", "))
 	}
 	// The one item in the build the shop won't sell yet, however much gold is in hand.
-	if wantsShard && in.Timings.ShardFrom > 0 && s.Clock < in.Timings.ShardFrom {
+	// Gold saved in the minutes before that may be for one, whether or not the build has it.
+	if from := in.Timings.ShardFrom; from > 0 && s.Clock < from && (wantsShard || s.Clock >= from-300) {
 		w.line("Aghanim's Shard goes on sale at %s and cannot be bought before then.", dota.Clock(in.Timings.ShardFrom))
 	}
 	// The trainer names core items and a time for each, on the HUD and in its own alerts, so

@@ -150,3 +150,23 @@ func TestDeathsRememberTheirScene(t *testing.T) {
 		t.Errorf("without a minimap the scene is unknown, got %q", got)
 	}
 }
+
+func TestOutnumbered(t *testing.T) {
+	s := feed(t, minimapFeed) // one ally beside the player
+	foe := func(id, name string) {
+		s.Minimap[id] = gsi.Blip{XPos: -5400, YPos: 2700, Team: 3, UnitName: "npc_dota_hero_" + name}
+	}
+	foe("x1", "pudge")
+	foe("x2", "clinkz")
+	if outnumbered(s) {
+		t.Error("two against two is even")
+	}
+	foe("x3", "visage")
+	if !outnumbered(s) {
+		t.Error("three against two is outnumbered")
+	}
+	s.Hero.Alive = false
+	if outnumbered(s) {
+		t.Error("a dead player has nothing to step back from")
+	}
+}

@@ -151,6 +151,8 @@ func alone(s *gsi.State) bool {
 
 const (
 	foeRange = 3000
+	// foeNear is how close an enemy is when they can be on the player within a few seconds.
+	foeNear = 2500
 	// foeSeconds is how long an enemy has to be seen in the player's lane to be laning there: a
 	// rotation or someone passing through to a rune is gone sooner.
 	foeSeconds = 12
@@ -262,4 +264,25 @@ func deathScene(s *gsi.State) string {
 		return n
 	}
 	return fmt.Sprintf("%s, %d allies and %d visible enemies near", f.Zone, count(f.Allies), count(f.Enemies))
+}
+
+// outnumbered is whether at least two enemies are in sight near the player and there are more
+// of them than of the player's team, the player included. On seven recorded games four in ten
+// of these came less than half a minute before a death.
+func outnumbered(s *gsi.State) bool {
+	f := mapFacts(s)
+	if f == nil || !s.Hero.Alive {
+		return false
+	}
+	near := func(list []MapHero, reach int) int {
+		n := 0
+		for _, h := range list {
+			if h.Distance <= reach {
+				n++
+			}
+		}
+		return n
+	}
+	foes := near(f.Enemies, foeNear)
+	return foes >= 2 && foes > near(f.Allies, aloneRange)+1
 }
