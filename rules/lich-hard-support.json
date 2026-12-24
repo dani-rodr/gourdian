@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "overrides": {
     "death": {
       "voice": "silent"
@@ -2177,7 +2177,7 @@
       ],
       "then": {
         "text": "Buy a Smoke. In four of five ranked wins the first team smoke came between 10:00 and 12:40, when ultimates are up and enemies are still split",
-        "speech": "Buy a smoke. The next two minutes are the best time to use it.",
+        "speech": "Buy a smoke. Ultimates are up and they're still split.",
         "severity": "info"
       }
     },
@@ -2203,7 +2203,7 @@
       ],
       "then": {
         "text": "That's 5 deaths. For the next 5 minutes, never show first and never ward alone. You win most games with 7 deaths or fewer, and few with 12 or more",
-        "speech": "Five deaths. For five minutes, never show first and never ward alone.",
+        "speech": "Five deaths. Never show first, never ward alone.",
         "severity": "warn",
         "ask": "I have died 5 times. Which position or habit is most likely killing me here, and what is the safest useful thing to do for the next five minutes?"
       },
@@ -3235,7 +3235,7 @@
       "if": [],
       "then": {
         "text": "Nether Blast is your lane: 95 damage every 5 seconds, but 100 mana each. Aim so it hits the hero and not the creeps, because hitting creeps pushes the wave away from your carry",
-        "speech": "Blast the hero, not the creeps, or you push your own wave.",
+        "speech": "Blast the hero, not creeps. Creeps push your wave.",
         "severity": "info"
       },
       "heroes": [
@@ -3384,7 +3384,7 @@
       ],
       "then": {
         "text": "Life Drain is up. Any stun ends it, so wait until their stuns are used, then drain from far back. After that, heal a hurt core with it: it can't kill you, and in two of the three wins most of its healing went to teammates",
-        "speech": "Life Drain is up. Wait for their stuns. Then drain them, or heal your core.",
+        "speech": "Life Drain is up. Wait, because any stun ends it.",
         "severity": "info"
       },
       "once": true,
@@ -3649,7 +3649,7 @@
       ],
       "then": {
         "text": "More of them near you than of us. Step back toward a teammate now, because they only need one stun to start on you",
-        "speech": "More of them than us. Step back.",
+        "speech": "More of them than us. Step back, one stun can kill you.",
         "severity": "warn"
       },
       "cooldown": 75,
@@ -3912,11 +3912,16 @@
         {
           "field": "ultimate_ready",
           "op": "false"
+        },
+        {
+          "field": "ultimate_cooldown",
+          "op": "lt",
+          "num": 60
         }
       ],
       "then": {
         "text": "More of them near you than of us. Step back toward a teammate now, because they only need one stun to start on you",
-        "speech": "More of them than us. Step back.",
+        "speech": "More of them than us. Step back, one stun can kill you.",
         "severity": "warn"
       },
       "cooldown": 75,
@@ -3960,11 +3965,54 @@
       ],
       "then": {
         "text": "More of them than of us, and Chain Frost is ready. Throw it now if two are close, then step back, because dying with it unused helps nobody",
-        "speech": "Throw Chain Frost, then step back.",
+        "speech": "Throw Chain Frost, then step back. Don't die holding it.",
         "severity": "warn"
       },
       "cooldown": 75,
       "max": 10,
+      "heroes": [
+        31
+      ]
+    },
+    {
+      "id": "custom-lane-cf-out",
+      "name": "Chain Frost is out",
+      "enabled": true,
+      "category": "survival",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "change"
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "ultimate_ready",
+          "op": "false"
+        },
+        {
+          "field": "ultimate_cooldown",
+          "op": "ge",
+          "num": 60
+        },
+        {
+          "field": "enemies_near",
+          "op": "ge",
+          "num": 1
+        }
+      ],
+      "then": {
+        "text": "Chain Frost is out. Step back now: they come for you next and you have little left to stop them. In four Divine games, 13 of 28 deaths came within 15 seconds of throwing it",
+        "speech": "Chain Frost is out. Step back, they come for you next.",
+        "severity": "warn"
+      },
+      "cooldown": 45,
       "heroes": [
         31
       ]
