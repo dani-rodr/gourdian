@@ -193,6 +193,8 @@ var coreFields = []Field{
 	{ID: "has_shard", Label: "Has Aghanim's Shard", Group: "Hero", Type: "bool", flag: flag(func(c *Ctx) bool { return c.S.Hero.AghanimsShard })},
 	{ID: "alone", Label: "No ally is near you", Group: "Hero", Type: "bool", Help: "No teammate within about two screens, going by your own minimap. False while you're dead.",
 		flag: flag(func(c *Ctx) bool { return alone(c.S) })},
+	{ID: "enemies_near", Label: "Enemies in sight near you", Group: "Hero", Type: "number", Help: "How many are close enough to reach you in a few seconds, going by your own minimap.",
+		num: num(func(c *Ctx) float64 { return f64(enemiesNear(c.S)) })},
 	{ID: "outnumbered", Label: "You are outnumbered", Group: "Hero", Type: "bool", Help: "Two or more enemies in sight nearby and fewer of you, going by your own minimap.",
 		flag: flag(func(c *Ctx) bool { return outnumbered(c.S) })},
 	{ID: "near_fountain", Label: "In base", Group: "Hero", Type: "bool", flag: flag(func(c *Ctx) bool { return nearFountain(c.S) })},

@@ -318,17 +318,8 @@ func outnumbered(s *gsi.State) bool {
 	if f == nil || !s.Hero.Alive {
 		return false
 	}
-	near := func(list []MapHero, reach int) int {
-		n := 0
-		for _, h := range list {
-			if h.Distance <= reach {
-				n++
-			}
-		}
-		return n
-	}
-	foes := near(f.Enemies, foeNear)
-	return foes >= 2 && foes > near(f.Allies, aloneRange)+1
+	foes := within(f.Enemies, foeNear)
+	return foes >= 2 && foes > within(f.Allies, aloneRange)+1
 }
 
 // ownHeroes is every hero with an icon on the player's own side.
@@ -414,4 +405,23 @@ func cloneScenes(in []DeathScene) []DeathScene {
 		out[i].Enemies = slices.Clone(out[i].Enemies)
 	}
 	return out
+}
+
+// within counts the heroes no further away than reach.
+func within(list []MapHero, reach int) int {
+	n := 0
+	for _, h := range list {
+		if h.Distance <= reach {
+			n++
+		}
+	}
+	return n
+}
+
+func enemiesNear(s *gsi.State) int {
+	f := mapFacts(s)
+	if f == nil {
+		return 0
+	}
+	return within(f.Enemies, foeNear)
 }

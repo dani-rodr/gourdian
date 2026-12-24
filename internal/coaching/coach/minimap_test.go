@@ -164,8 +164,8 @@ func TestOutnumbered(t *testing.T) {
 		t.Error("two against two is even")
 	}
 	foe("x3", "visage")
-	if !outnumbered(s) {
-		t.Error("three against two is outnumbered")
+	if !outnumbered(s) || enemiesNear(s) != 3 {
+		t.Errorf("three against two is outnumbered; %d near", enemiesNear(s))
 	}
 	s.Hero.Alive = false
 	if outnumbered(s) {
