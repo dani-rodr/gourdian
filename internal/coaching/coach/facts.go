@@ -29,8 +29,8 @@ type MatchFacts struct {
 	// LanePartner is the ally sharing the player's lane, by the same names, and OwnLane is where
 	// their position usually lanes.
 	LanePartner, OwnLane string
-	// DeathScenes says where each of Deaths happened, "" when unknown.
-	DeathScenes []string
+	// DeathScenes says where each of Deaths happened and who was near.
+	DeathScenes []DeathScene
 	// Missing are the enemies who aren't in sight, the most recently seen first.
 	Missing []Missing
 }
@@ -78,7 +78,7 @@ func (e *Engine) Facts(role string) MatchFacts {
 	f.LaneEnemies = m.foes.names()
 	f.LanePartner, f.OwnLane = m.foes.partner(), ownLane(role, s.Player.TeamName)
 	f.Missing = m.roster.missing(s.Map.ClockTime)
-	f.DeathScenes = slices.Clone(m.deathScenes)
+	f.DeathScenes = cloneScenes(m.deathScenes)
 	f.Abilities = abilityFacts(s)
 	f.SkillPoints = m.skills.spare()
 	for _, it := range s.ItemsIn(gsi.Inventory, gsi.Backpack) {

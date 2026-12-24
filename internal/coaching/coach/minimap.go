@@ -2,10 +2,11 @@ package coach
 
 import (
 	"cmp"
-	"fmt"
 	"maps"
 	"math"
+	"regexp"
 	"slices"
+	"strings"
 
 	"gourdian/internal/game/dota"
 	"gourdian/internal/game/gsi"
@@ -24,6 +25,8 @@ type MapFacts struct {
 	Enemies []MapHero
 	// Waves says how far the player's creeps have got in each lane that has any.
 	Waves []WaveFact
+	// Towers is the first enemy tower still standing in each lane.
+	Towers []string
 }
 
 type MapHero struct {
@@ -43,7 +46,7 @@ func mapFacts(s *gsi.State) *MapFacts {
 	if team == 0 {
 		return nil
 	}
-	f := &MapFacts{Zone: zone(s.Hero.XPos, s.Hero.YPos, team)}
+	f := &MapFacts{Zone: zone(s.Hero.XPos, s.Hero.YPos, team), Towers: enemyTowers(s, team)}
 	// An illusion or a clone shows as a second icon of the same hero, so the nearest is kept.
 	near := map[string]MapHero{}
 	sides := map[string]bool{}
@@ -250,23 +253,61 @@ func ownLane(role, team string) string {
 	return ""
 }
 
-// deathScene says where a death happened and who was around, so the coach can see a pattern
-// in several of them. It is "" when Dota sent no minimap.
-func deathScene(s *gsi.State) string {
+// DeathScene is where a death happened and who the minimap showed around it. What did the
+// killing isn't in Dota's feed.
+type DeathScene struct {
+	Zone    string // "" when Dota sent no minimap
+	Allies  int
+	Enemies []string
+}
+
+func deathScene(s *gsi.State) DeathScene {
 	f := mapFacts(s)
 	if f == nil {
-		return ""
+		return DeathScene{}
 	}
-	count := func(list []MapHero) int {
-		n := 0
-		for _, h := range list {
-			if h.Distance <= aloneRange {
-				n++
-			}
+	d := DeathScene{Zone: f.Zone}
+	for _, h := range f.Allies {
+		if h.Distance <= aloneRange {
+			d.Allies++
 		}
-		return n
 	}
-	return fmt.Sprintf("%s, %d allies and %d visible enemies near", f.Zone, count(f.Allies), count(f.Enemies))
+	for _, h := range f.Enemies {
+		if h.Distance <= foeNear {
+			d.Enemies = append(d.Enemies, h.Name)
+		}
+	}
+	return d
+}
+
+var enemyTower = regexp.MustCompile(`^npc_dota_(?:good|bad)guys_tower([123])_(top|mid|bot)$`)
+
+// enemyTowers says which of the enemy's outer towers is first in each lane, or nothing when the
+// minimap shows none of their buildings.
+func enemyTowers(s *gsi.State, team int) []string {
+	first := map[string]string{}
+	shown := false
+	for _, b := range s.Minimap {
+		if b.Team == team || !strings.HasPrefix(b.Image, "minimap_tower") {
+			continue
+		}
+		shown = true
+		if m := enemyTower.FindStringSubmatch(b.UnitName); m != nil && (first[m[2]] == "" || m[1] < first[m[2]]) {
+			first[m[2]] = m[1]
+		}
+	}
+	if !shown {
+		return nil
+	}
+	var out []string
+	for _, lane := range []struct{ id, name string }{{"top", "top"}, {"mid", "middle"}, {"bot", "bottom"}} {
+		if tier := first[lane.id]; tier != "" {
+			out = append(out, lane.name+" tier "+tier)
+		} else {
+			out = append(out, lane.name+" all down")
+		}
+	}
+	return out
 }
 
 // outnumbered is whether at least two enemies are in sight near the player and there are more
@@ -339,9 +380,6 @@ func (r *roster) observe(s *gsi.State) {
 	}
 }
 
-// seenLately is how fresh a sighting must be to count as in sight.
-const seenLately = 5
-
 // Missing is an enemy who isn't in sight: they may be dead, in their base or on the way.
 type Missing struct {
 	Name, Zone string
@@ -351,7 +389,7 @@ type Missing struct {
 func (r *roster) missing(clock int) []Missing {
 	var out []Missing
 	for name, at := range r.enemies {
-		if ago := clock - at.clock; ago > seenLately {
+		if ago := clock - at.clock; ago > 0 {
 			out = append(out, Missing{Name: name, Zone: at.zone, Ago: ago})
 		}
 	}
@@ -367,4 +405,13 @@ func (e *Engine) SeenEnemies() []string {
 		return nil
 	}
 	return slices.Sorted(maps.Keys(e.match.roster.enemies))
+}
+
+// cloneScenes copies the names too, since whoever reads them puts better ones in their place.
+func cloneScenes(in []DeathScene) []DeathScene {
+	out := slices.Clone(in)
+	for i := range out {
+		out[i].Enemies = slices.Clone(out[i].Enemies)
+	}
+	return out
 }

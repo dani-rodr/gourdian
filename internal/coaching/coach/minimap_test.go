@@ -2,6 +2,7 @@ package coach
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 
@@ -142,12 +143,13 @@ func TestOwnLaneDependsOnTheSide(t *testing.T) {
 
 func TestDeathsRememberTheirScene(t *testing.T) {
 	s := feed(t, minimapFeed)
-	if got := deathScene(s); got != "top lane, on the player's own half, 1 allies and 0 visible enemies near" {
-		t.Errorf("scene = %q", got)
+	s.Minimap["k"] = gsi.Blip{XPos: -6300, YPos: 2600, Team: 3, UnitName: "npc_dota_hero_pudge"}
+	if got := deathScene(s); got.Zone != "top lane, on the player's own half" || got.Allies != 1 || !slices.Equal(got.Enemies, []string{"npc_dota_hero_pudge"}) {
+		t.Errorf("scene = %+v", got)
 	}
 	s.Minimap = nil
-	if got := deathScene(s); got != "" {
-		t.Errorf("without a minimap the scene is unknown, got %q", got)
+	if got := deathScene(s); got.Zone != "" {
+		t.Errorf("without a minimap the scene is unknown, got %+v", got)
 	}
 }
 
@@ -183,11 +185,28 @@ func TestRosterRemembersEnemiesAndIgnoresIllusions(t *testing.T) {
 	if got := mapFacts(s); len(got.Enemies) != 1 || len(got.Allies) != 2 {
 		t.Errorf("minimap counts the illusion: %+v", got)
 	}
-	if got := r.missing(63); len(got) != 0 {
-		t.Errorf("seen three seconds ago is in sight: %v", got)
+	if got := r.missing(60); len(got) != 0 {
+		t.Errorf("in sight this second is not missing: %v", got)
+	}
+	if got := r.missing(61); len(got) != 1 || got[0].Ago != 1 {
+		t.Errorf("an enemy gone for a second belongs on one list or the other: %v", got)
 	}
 	got := r.missing(100)
 	if len(got) != 1 || got[0].Name != "npc_dota_hero_earthshaker" || got[0].Ago != 40 || got[0].Zone == "" {
 		t.Errorf("missing = %+v", got)
+	}
+}
+
+func TestEnemyTowersStillStanding(t *testing.T) {
+	s := feed(t, minimapFeed)
+	if got := mapFacts(s).Towers; got != nil {
+		t.Errorf("no buildings on the minimap says nothing about towers: %v", got)
+	}
+	for i, name := range []string{"badguys_tower2_top", "badguys_tower3_top", "badguys_tower1_mid", "badguys_tower2_mid", "badguys_tower4"} {
+		s.Minimap["t"+string(rune('a'+i))] = gsi.Blip{Image: "minimap_tower90", Team: 3, UnitName: "npc_dota_" + name}
+	}
+	s.Minimap["own"] = gsi.Blip{Image: "minimap_tower90", Team: 2, UnitName: "npc_dota_goodguys_tower1_bot"}
+	if got := mapFacts(s).Towers; !slices.Equal(got, []string{"top tier 2", "middle tier 1", "bottom all down"}) {
+		t.Errorf("towers = %v", got)
 	}
 }

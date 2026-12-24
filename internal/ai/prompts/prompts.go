@@ -58,7 +58,11 @@ You are given the items the player noted on some enemy heroes. They were true wh
 // decision and its reason, which twenty words can't hold.
 const answersAQuestion = `
 
-This time the player set up a question to be answered at this moment; it is given as "Question to answer". Answer it in exactly one suggestion of at most 35 words, whatever was said about length and about returning none: first the decision, then the reason from this match, so the player learns to make the call themselves. If the data can't settle it, say which one thing to look at on the screen and what each case means.`
+This time the player set up a question to be answered at this moment; it is given as "Question to answer". Answer it in exactly one suggestion of at most 35 words, whatever was said about length and about returning none: first the decision, then the reason from this match, so the player learns to make the call themselves. If the data can't settle it, say which one thing to look at on the screen and what each case means.
+
+If the player is on the enemy half, low on health or mana, or without an ally close by while enemies are near or out of sight, open with that danger and what to do about it, even when the question is about something else.
+
+The data never says what killed the player: you know only where they died and which enemies were seen near. Don't name a killer, a spell or a kind of damage as the cause, and don't reason from one.`
 
 // Sees is what this request can tell the coach, which decides what it is told not to make up.
 type Sees struct{ Lineup, Map, Items, Question bool }
@@ -338,8 +342,9 @@ func Prompt(in Input) string {
 		var at []string
 		for i, d := range f.Deaths {
 			line := dota.Clock(d)
-			if i < len(f.DeathScenes) && f.DeathScenes[i] != "" {
-				line += " (" + f.DeathScenes[i] + ")"
+			if i < len(f.DeathScenes) && f.DeathScenes[i].Zone != "" {
+				d := f.DeathScenes[i]
+				line += fmt.Sprintf(" (%s, %d allies near, visible enemies near: %s)", d.Zone, d.Allies, listOr(d.Enemies, "none"))
 			}
 			at = append(at, line)
 		}
@@ -471,6 +476,9 @@ func (w *writer) mapFacts(m *coach.MapFacts) {
 		w.line("Enemies in sight: %s.", heroes(m.Enemies, "close enough to attack them"))
 	} else {
 		w.line("No enemy hero is in sight.")
+	}
+	if len(m.Towers) > 0 {
+		w.line("The first enemy tower still standing in each lane: %s.", strings.Join(m.Towers, "; "))
 	}
 	var waves []string
 	for _, x := range m.Waves {

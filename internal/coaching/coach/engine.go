@@ -510,7 +510,7 @@ type match struct {
 
 	lhAt        map[string]int
 	deaths      []int
-	deathScenes []string // where each of deaths happened, "" when unknown
+	deathScenes []DeathScene // one for each of deaths
 	deathKinds  map[string]int
 	// unreliable is the unreliable gold the last time the hero had health. Dota can take the
 	// death's share an update before it reports the hero dead.
