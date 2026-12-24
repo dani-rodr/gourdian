@@ -278,6 +278,7 @@ func (e *Engine) Update(s *gsi.State, set config.Settings) Result {
 	m.observed = true
 	m.lane.observe(s)
 	m.foes.observe(s)
+	m.roster.observe(s)
 	if lane, ok := m.lane.decide(s.Map.ClockTime); ok {
 		if role := roleForLane(lane, set.Role, m.lane.wards); role != "" && role != set.Role {
 			res.DetectedRole, res.DetectedLane = role, lane
@@ -536,9 +537,10 @@ type match struct {
 
 	skills skillPoints
 
-	idle anchor
-	lane laneTracker
-	foes laneFoes
+	idle   anchor
+	lane   laneTracker
+	foes   laneFoes
+	roster roster
 }
 
 func newMatch(gsiID string, now time.Time) *match {

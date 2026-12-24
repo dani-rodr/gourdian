@@ -48,7 +48,7 @@ const namesAreAll = ` The names are all you know about them: never invent where 
 
 const seesTheMap = `
 
-You are given what the player's own minimap showed when the data was taken: where the player and their allies stood, and only the enemies in sight. Everyone has moved a little since, so use it for the shape of the game, such as who is near enough to help, which lane is pushed and which side of the map is safe, and not to call a fight. An enemy who isn't listed is out of sight: treat them as a danger, and never say where they are.`
+You are given what the player's own minimap showed when the data was taken: where the player and their allies stood, and only the enemies in sight. Everyone has moved a little since, so use it for the shape of the game, such as who is near enough to help, which lane is pushed and which side of the map is safe, and not to call a fight. An enemy who isn't in sight is a danger, more so when nobody has seen them for half a minute. You may say when and where they were last seen, as the data gives it, but never where they are now.`
 
 const seesNotedItems = `
 
@@ -293,6 +293,13 @@ func Prompt(in Input) string {
 		w.line("Enemies the player has been laning against: %s.", strings.Join(f.LaneEnemies, ", "))
 	}
 	w.mapFacts(f.Map)
+	if len(f.Missing) > 0 {
+		var out []string
+		for _, x := range f.Missing {
+			out = append(out, fmt.Sprintf("%s %s ago (%s)", x.Name, dota.Clock(x.Ago), x.Zone))
+		}
+		w.line("Enemies out of sight, by when the minimap last showed them: %s. They may be dead or anywhere by now.", strings.Join(out, "; "))
+	}
 	if len(f.LostBuildings) > 0 {
 		w.line("The player's team has lost: %s.", strings.Join(f.LostBuildings, ", "))
 	}

@@ -23,6 +23,7 @@ type enemyNotes struct {
 type enemyNote struct {
 	ID    int    `json:"id"`
 	Items string `json:"items,omitempty"`
+	seen  bool   // shown by the minimap, so certain, where a typed hero can be a slip
 }
 
 const (
@@ -92,6 +93,72 @@ func (n *enemyNotes) clear(matchID string) {
 	n.mu.Lock()
 	n.done, n.matchID, n.list = matchID, "", nil
 	n.mu.Unlock()
+}
+
+// saw adds the heroes the minimap has shown and says whether that changed anything. On a full
+// list one takes the place of a typed hero nobody has seen.
+func (n *enemyNotes) saw(matchID string, ids []int) bool {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if !n.claim(matchID) {
+		n.matchID, n.at, n.list = matchID, time.Now(), nil
+	}
+	changed := false
+	for _, id := range ids {
+		if i := slices.IndexFunc(n.list, func(e enemyNote) bool { return e.ID == id }); i >= 0 {
+			n.list[i].seen = true
+			continue
+		}
+		if len(n.list) < maxEnemies {
+			n.list = append(n.list, enemyNote{ID: id, seen: true})
+		} else if i := slices.IndexFunc(n.list, func(e enemyNote) bool { return !e.seen }); i >= 0 {
+			n.list[i] = enemyNote{ID: id, seen: true}
+		} else {
+			continue
+		}
+		changed = true
+	}
+	return changed
+}
+
+func (n *enemyNotes) seenCount(matchID string) int {
+	count := 0
+	for _, e := range n.forMatch(matchID) {
+		if e.seen {
+			count++
+		}
+	}
+	return count
+}
+
+// noteSeenEnemies fills in the enemy heroes as the minimap shows them, so nobody has to type them.
+func (s *Server) noteSeenEnemies(matchID string) {
+	names := s.engine.SeenEnemies()
+	if matchID == "" || len(names) <= s.enemies.seenCount(matchID) {
+		return
+	}
+	var ids []int
+	for _, h := range s.data.Heroes() {
+		if slices.Contains(names, h.Name) {
+			ids = append(ids, h.ID)
+		}
+	}
+	if len(ids) > 0 && s.enemies.saw(matchID, ids) {
+		ours, theirs := s.lineup(matchID)
+		s.engine.SetLineup(matchID, ours, theirs)
+		s.dirty.Store(true)
+	}
+}
+
+// joined is the enemies the player typed or saw, then those the draft reading adds, five at most.
+func joined(typed, read []int) []int {
+	out := slices.Clone(typed)
+	for _, id := range read {
+		if len(out) < maxEnemies && !slices.Contains(out, id) {
+			out = append(out, id)
+		}
+	}
+	return out
 }
 
 type enemyHero struct {

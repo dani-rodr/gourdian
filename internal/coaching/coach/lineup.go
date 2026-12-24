@@ -108,7 +108,7 @@ func (c *Ctx) named(heroes []opendota.HeroInfo) string {
 
 var lineupFields = []Field{
 	{ID: "enemy_known", Label: "The enemy line-up is known", Group: "Line-ups", Type: "bool",
-		Help: "Type the enemy heroes on the Live page, or switch on \"Read the enemy picks off your screen\"; without either nothing about the line-ups is ever true.",
+		Help: "Fills in as each enemy first shows on your minimap. To know them before the horn, type them on the Live page or switch on \"Read the enemy picks off your screen\". Until then nothing about the line-ups is ever true.",
 		flag: flag(func(c *Ctx) bool { return len(c.side(true)) > 0 })},
 	{ID: "enemy_has", Label: "The enemy has the hero", Group: "Line-ups", Type: "bool", Arg: "hero",
 		flag: func(c *Ctx, arg string) bool { return c.sideHas(true, arg) }},

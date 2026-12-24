@@ -56,10 +56,7 @@ func (s *Server) sides(matchID string) (ours, theirs []int) {
 	if b.matchID != matchID || time.Since(b.at) > draftFresh {
 		return nil, typed
 	}
-	if len(typed) > 0 {
-		return slices.Clone(b.ours.kept), typed
-	}
-	return slices.Clone(b.ours.kept), slices.Clone(b.theirs.kept)
+	return slices.Clone(b.ours.kept), joined(typed, b.theirs.kept)
 }
 
 // lineupFresh is how old the last reading may be when the match starts and still be its draft.
@@ -86,10 +83,7 @@ func (s *Server) lineup(matchID string) (ours, theirs []int) {
 	if matchID == "" || b.played != matchID {
 		return nil, typed
 	}
-	if len(typed) > 0 {
-		return slices.Clone(b.ours.kept), typed
-	}
-	return slices.Clone(b.ours.kept), slices.Clone(b.theirs.kept)
+	return slices.Clone(b.ours.kept), joined(typed, b.theirs.kept)
 }
 
 // lineupNames is the line-up by name without the player's own hero, leaving out any hero the

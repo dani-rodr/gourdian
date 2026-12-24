@@ -87,3 +87,26 @@ func TestMapHeroesGetReadableNames(t *testing.T) {
 		t.Errorf("names = %q, %q", f.Map.Enemies[0].Name, f.LaneEnemies)
 	}
 }
+
+func TestSeenEnemiesFillTheListIn(t *testing.T) {
+	var n enemyNotes
+	n.set("m1", []enemyNote{{ID: 2, Items: "Blink Dagger"}, {ID: 3}, {ID: 4}, {ID: 5}, {ID: 6}})
+	if !n.saw("m1", []int{2, 7}) {
+		t.Fatal("a new hero should change the list")
+	}
+	if got := n.heroes("m1"); !slices.Equal(got, []int{2, 7, 4, 5, 6}) {
+		t.Errorf("heroes = %v: a hero seen replaces one typed by mistake, and items stay", got)
+	}
+	if n.saw("m1", []int{2, 7}) || n.seenCount("m1") != 2 {
+		t.Error("nothing new was seen")
+	}
+	if !n.saw("m2", []int{9}) || !slices.Equal(n.heroes("m2"), []int{9}) {
+		t.Errorf("a new match starts a new list: %v", n.heroes("m2"))
+	}
+}
+
+func TestTheDraftReadingTopsUpTheList(t *testing.T) {
+	if got := joined([]int{1, 2}, []int{2, 3, 4, 5, 6, 7}); !slices.Equal(got, []int{1, 2, 3, 4, 5}) {
+		t.Errorf("joined = %v", got)
+	}
+}

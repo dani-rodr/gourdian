@@ -31,6 +31,8 @@ type MatchFacts struct {
 	LanePartner, OwnLane string
 	// DeathScenes says where each of Deaths happened, "" when unknown.
 	DeathScenes []string
+	// Missing are the enemies who aren't in sight, the most recently seen first.
+	Missing []Missing
 }
 
 type AbilityFact struct {
@@ -75,6 +77,7 @@ func (e *Engine) Facts(role string) MatchFacts {
 	f.Map = mapFacts(s)
 	f.LaneEnemies = m.foes.names()
 	f.LanePartner, f.OwnLane = m.foes.partner(), ownLane(role, s.Player.TeamName)
+	f.Missing = m.roster.missing(s.Map.ClockTime)
 	f.DeathScenes = slices.Clone(m.deathScenes)
 	f.Abilities = abilityFacts(s)
 	f.SkillPoints = m.skills.spare()

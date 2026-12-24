@@ -170,3 +170,24 @@ func TestOutnumbered(t *testing.T) {
 		t.Error("a dead player has nothing to step back from")
 	}
 }
+
+func TestRosterRemembersEnemiesAndIgnoresIllusions(t *testing.T) {
+	s := feed(t, minimapFeed)
+	s.Map = &gsi.Map{ClockTime: 60}
+	s.Minimap["i"] = gsi.Blip{XPos: -6100, YPos: 3000, Team: 3, UnitName: "npc_dota_hero_juggernaut"}
+	var r roster
+	r.observe(s)
+	if len(r.enemies) != 1 || len(r.allies) != 2 {
+		t.Fatalf("enemies %v, allies %v: an enemy illusion of an ally is not an enemy", r.enemies, r.allies)
+	}
+	if got := mapFacts(s); len(got.Enemies) != 1 || len(got.Allies) != 2 {
+		t.Errorf("minimap counts the illusion: %+v", got)
+	}
+	if got := r.missing(63); len(got) != 0 {
+		t.Errorf("seen three seconds ago is in sight: %v", got)
+	}
+	got := r.missing(100)
+	if len(got) != 1 || got[0].Name != "npc_dota_hero_earthshaker" || got[0].Ago != 40 || got[0].Zone == "" {
+		t.Errorf("missing = %+v", got)
+	}
+}

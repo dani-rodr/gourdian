@@ -270,6 +270,9 @@ func (s *Server) nameMapHeroes(f *coach.MatchFacts) {
 	for i, name := range f.LaneEnemies {
 		f.LaneEnemies[i] = readable(name)
 	}
+	for i, x := range f.Missing {
+		f.Missing[i].Name = readable(x.Name)
+	}
 	if f.LanePartner != "" {
 		f.LanePartner = readable(f.LanePartner)
 	}

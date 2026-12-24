@@ -330,6 +330,9 @@ func (s *Server) handleGSI(w http.ResponseWriter, r *http.Request) {
 	}
 	res := s.engine.Update(&st, cfg.Settings)
 	matchID := res.MatchID
+	if matchID != "" && res.Finished == nil {
+		s.noteSeenEnemies(matchID)
+	}
 	if matchID == "" && st.Map != nil {
 		matchID = st.Map.MatchID
 	}

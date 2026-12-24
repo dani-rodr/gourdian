@@ -540,7 +540,9 @@ $('enemies-form').addEventListener('change', async () => {
 function enemiesFollowMatch() {
   const id = (snap && snap.match_id) || '';
   // The hero names can still be loading when the page opens, so an empty list is asked for again.
-  const waiting = !Object.keys(enemyIds).length && Date.now() - enemiesTried > 5000;
+  // In a match the list fills itself in as enemies show on the minimap.
+  const every = Object.keys(enemyIds).length ? 15000 : 5000;
+  const waiting = (every === 5000 || (snap && snap.in_match)) && Date.now() - enemiesTried > every;
   if ((id === enemyMatch && !waiting) || $('enemies-form').contains(document.activeElement)) return;
   enemyMatch = id;
   enemiesTried = Date.now();

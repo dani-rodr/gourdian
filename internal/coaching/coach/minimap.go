@@ -3,6 +3,7 @@ package coach
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 
@@ -47,10 +48,12 @@ func mapFacts(s *gsi.State) *MapFacts {
 	near := map[string]MapHero{}
 	sides := map[string]bool{}
 	fronts := map[string]float64{}
+	ours := ownHeroes(s, team)
 	for _, b := range s.Minimap {
 		switch {
 		case b.Hero():
-			if b.UnitName == s.Hero.Name && b.Team == team {
+			// The enemy can make illusions of the player's own team, which are no extra enemies.
+			if b.UnitName == s.Hero.Name || b.Team != team && ours[b.UnitName] {
 				continue
 			}
 			d := int(math.Hypot(float64(b.XPos-s.Hero.XPos), float64(b.YPos-s.Hero.YPos)))
@@ -285,4 +288,83 @@ func outnumbered(s *gsi.State) bool {
 	}
 	foes := near(f.Enemies, foeNear)
 	return foes >= 2 && foes > near(f.Allies, aloneRange)+1
+}
+
+// ownHeroes is every hero with an icon on the player's own side.
+func ownHeroes(s *gsi.State, team int) map[string]bool {
+	out := map[string]bool{s.Hero.Name: true}
+	for _, b := range s.Minimap {
+		if b.Hero() && b.Team == team {
+			out[b.UnitName] = true
+		}
+	}
+	return out
+}
+
+// roster remembers which heroes are on each side and when an enemy was last on the minimap.
+type roster struct {
+	allies  map[string]bool
+	enemies map[string]sighting
+}
+
+type sighting struct {
+	clock int
+	zone  string
+}
+
+const teammates = 4
+
+func (r *roster) observe(s *gsi.State) {
+	team := gsi.TeamNumber(s.Player.TeamName)
+	if team == 0 || len(s.Minimap) == 0 {
+		return
+	}
+	if r.allies == nil {
+		r.allies, r.enemies = map[string]bool{}, map[string]sighting{}
+	}
+	// The whole team is on the map before the horn, so the first four are the real ones and a
+	// fifth is an illusion of an enemy.
+	for name := range ownHeroes(s, team) {
+		if name != s.Hero.Name && len(r.allies) < teammates {
+			r.allies[name] = true
+		}
+	}
+	for _, b := range s.Minimap {
+		if !b.Hero() || b.Team == team || b.UnitName == s.Hero.Name || r.allies[b.UnitName] {
+			continue
+		}
+		if _, known := r.enemies[b.UnitName]; known || len(r.enemies) < teammates+1 {
+			r.enemies[b.UnitName] = sighting{clock: s.Map.ClockTime, zone: zone(b.XPos, b.YPos, team)}
+		}
+	}
+}
+
+// seenLately is how fresh a sighting must be to count as in sight.
+const seenLately = 5
+
+// Missing is an enemy who isn't in sight: they may be dead, in their base or on the way.
+type Missing struct {
+	Name, Zone string
+	Ago        int
+}
+
+func (r *roster) missing(clock int) []Missing {
+	var out []Missing
+	for name, at := range r.enemies {
+		if ago := clock - at.clock; ago > seenLately {
+			out = append(out, Missing{Name: name, Zone: at.zone, Ago: ago})
+		}
+	}
+	slices.SortFunc(out, func(a, b Missing) int { return cmp.Or(cmp.Compare(a.Ago, b.Ago), cmp.Compare(a.Name, b.Name)) })
+	return out
+}
+
+// SeenEnemies is every enemy hero the minimap has shown this match, by Dota's names.
+func (e *Engine) SeenEnemies() []string {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.match == nil {
+		return nil
+	}
+	return slices.Sorted(maps.Keys(e.match.roster.enemies))
 }
