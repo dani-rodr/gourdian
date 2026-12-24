@@ -26,6 +26,7 @@ import (
 	"gourdian/internal/ui/overlay"
 	"gourdian/internal/ui/server"
 	"gourdian/internal/ui/speech"
+	rulepack "gourdian/rules"
 )
 
 // Options is what the `run` command decides from its flags.
@@ -127,6 +128,7 @@ func Run(o Options) error {
 		}
 	}
 	go srv.Run(ctx)
+	go srv.KeepRules(ctx, rulepack.Shipped, rulepack.URL)
 
 	httpSrv := &http.Server{
 		Handler:           server.Guard(srv.Handler()),

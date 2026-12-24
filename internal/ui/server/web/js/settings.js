@@ -77,6 +77,7 @@ onSettings((c) => {
   if (c.speech) $('voice-system').textContent = t(c.speech);
   $('voice-system').disabled = !c.speech;
   $('tilt').checked = s.tilt_check;
+  $('rule-updates').checked = s.rule_updates;
   if (!capturing) {
     $('hotkeys').innerHTML = HOTKEYS.map(([key, label]) => {
       const problem = (c.hotkey_problems || {})[key];
@@ -209,6 +210,7 @@ $('export-csv').addEventListener('click', async (e) => {
 });
 $('language').addEventListener('change', (e) => saveSettings({ language: e.target.value }));
 $('quiet-fights').addEventListener('change', (e) => saveSettings({ quiet_in_fights: e.target.checked }));
+$('rule-updates').addEventListener('change', (e) => saveSettings({ rule_updates: e.target.checked }));
 $('tilt').addEventListener('change', (e) => saveSettings({ tilt_check: e.target.checked }));
 $('autostart').addEventListener('change', async (e) => {
   try { setSettings(await api('/api/autostart', { method: 'PUT', body: { on: e.target.checked } })); } catch (err) { toast(err.message, true); e.target.checked = !e.target.checked; }

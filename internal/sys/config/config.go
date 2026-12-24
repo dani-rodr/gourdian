@@ -259,6 +259,8 @@ type Settings struct {
 	DashboardWindow bool        `json:"dashboard_window"`
 	HUDWidgets      []HUDWidget `json:"hud_widgets"`
 	TiltCheck       bool        `json:"tilt_check"`
+	// RuleUpdates looks on GitHub for newer support coaching rules.
+	RuleUpdates bool `json:"rule_updates"`
 	// HeroRoles remembers the role last played on each hero, keyed by hero id.
 	HeroRoles map[string]string `json:"hero_roles"`
 	// PiperVoices is the natural voice picked for each language on Linux, by voice id.
@@ -410,7 +412,7 @@ func Default() Config {
 	c := Config{
 		Listen: "127.0.0.1:4570",
 		Settings: Settings{
-			Role:          dota.Carry,
+			Role:          dota.HardSupport,
 			Voice:         VoiceSystem,
 			Language:      "en",
 			MMRPrompt:     true,
@@ -429,6 +431,7 @@ func Default() Config {
 			Hotkeys:         HotkeySettings{HUDEdit: "Ctrl+Shift+F10", HUDToggle: "Ctrl+Shift+F9", Dashboard: "Ctrl+Shift+F11", Ask: "Ctrl+Shift+F8"},
 			DashboardWindow: true,
 			TiltCheck:       true,
+			RuleUpdates:     true,
 		},
 	}
 	c.Settings.shipOff()

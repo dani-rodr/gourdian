@@ -34,7 +34,7 @@ func FromHeroRoles(roles []string) string {
 	support, carry := slices.Index(roles, "Support"), slices.Index(roles, "Carry")
 	switch {
 	case support >= 0 && (carry < 0 || support < carry):
-		return dota.SoftSupport
+		return dota.HardSupport
 	case carry >= 0:
 		return dota.Carry
 	}

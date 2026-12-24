@@ -9,7 +9,7 @@ import (
 
 func TestFromHeroRolesTakesTheFirstOneListed(t *testing.T) {
 	cases := map[string][]string{
-		dota.SoftSupport: {"Support", "Disabler", "Nuker", "Initiator"},
+		dota.HardSupport: {"Support", "Disabler", "Nuker", "Initiator"},
 		dota.Carry:       {"Carry", "Pusher", "Escape"},
 		"":               {"Initiator", "Durable"},
 	}
@@ -48,7 +48,7 @@ func TestYourUsualComesNext(t *testing.T) {
 func TestOpenDotaIsTheLastResort(t *testing.T) {
 	c := Candidates{HeroRoles: []string{"Support", "Disabler"}}
 	role, why := Choose(c, "Lion", "en")
-	if role != dota.SoftSupport || !strings.Contains(why, "guess") {
+	if role != dota.HardSupport || !strings.Contains(why, "guess") {
 		t.Fatalf("role = %q, why = %q, want a guess from the hero's roles", role, why)
 	}
 }
