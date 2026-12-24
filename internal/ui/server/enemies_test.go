@@ -110,3 +110,36 @@ func TestTheDraftReadingTopsUpTheList(t *testing.T) {
 		t.Errorf("joined = %v", got)
 	}
 }
+
+// A death right after another question still gets its answer, once the coach is free again.
+func TestDeathQuestionWaitsItsTurn(t *testing.T) {
+	a := &aiState{}
+	set := config.AISettings{Interval: 600}
+	ask := func(clock int, died bool, question string) string {
+		question = a.afterDeath("m1", clock, died, question)
+		reason, _ := a.due("m1", clock, died, question != "", true, set)
+		if reason == "" {
+			return ""
+		}
+		a.deathAsked()
+		return question
+	}
+	if got := ask(250, false, "lane"); got != "lane" {
+		t.Fatalf("lane question: got %q", got)
+	}
+	if got := ask(262, true, "death"); got != "" {
+		t.Fatalf("12 seconds later is too soon: got %q", got)
+	}
+	if got := ask(270, false, ""); got != "death" {
+		t.Fatalf("the death should have been asked about by now: got %q", got)
+	}
+	if got := ask(300, false, ""); got != "" {
+		t.Fatalf("asked twice: got %q", got)
+	}
+	a.busy.Store(true)
+	ask(400, true, "late")
+	a.busy.Store(false)
+	if got := ask(430, false, ""); got != "" {
+		t.Fatalf("30 seconds after the death is too late: got %q", got)
+	}
+}

@@ -30,6 +30,9 @@ const (
 	// aiQuestionSpacing keeps rules that fire together, or one that fires too often, from
 	// sending the coach a stream of questions.
 	aiQuestionSpacing = 20
+	// aiDeathWait is how long a question about a death waits for its turn: long enough for the
+	// spacing or an answer on its way to pass, short enough that the player is likely still dead.
+	aiDeathWait = 25
 )
 
 // noticeAIProblem tells the player about a paused coach on the HUD and by voice, but only in a
@@ -55,6 +58,7 @@ type aiState struct {
 	matchID string
 	asked   bool
 	lastAsk int
+	waiting deathQuestion
 	// asks is the requests made on the trainer's own initiative this match, which the cap is on.
 	asks int
 
@@ -79,6 +83,33 @@ func (u *aiUsage) view() aiUsageView {
 	return aiUsageView{Live: u.live.Load(), Drafts: u.drafts.Load(), Reviews: u.reviews.Load(), ThisMatch: u.thisMatch.Load()}
 }
 
+// deathQuestion is what to ask about a death once the coach is free.
+type deathQuestion struct {
+	matchID, text string
+	clock         int
+}
+
+// afterDeath keeps the question of a death until the coach can take it, and gives it back on
+// the updates after, unless a rule has something newer to ask.
+func (a *aiState) afterDeath(matchID string, clock int, died bool, question string) string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if died && question != "" {
+		a.waiting = deathQuestion{matchID: matchID, text: question, clock: clock}
+	}
+	w := a.waiting
+	if question != "" || w.text == "" || w.matchID != matchID || clock < w.clock || clock-w.clock > aiDeathWait {
+		return question
+	}
+	return w.text
+}
+
+func (a *aiState) deathAsked() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.waiting = deathQuestion{}
+}
+
 func (s *Server) maybeAskAI(st *gsi.State, matchID string, res coach.Result, set config.Settings) {
 	if !set.AI.Enabled || !st.InMatch() || st.Map.Paused {
 		return
@@ -91,6 +122,7 @@ func (s *Server) maybeAskAI(st *gsi.State, matchID string, res coach.Result, set
 	for _, t := range res.Tips {
 		question = cmp.Or(question, t.Ask)
 	}
+	question = s.ai.afterDeath(matchID, st.Map.ClockTime, died, question)
 	reason, capped := s.ai.due(matchID, st.Map.ClockTime, died, question != "", s.providers.Ready(), set.AI)
 	if capped {
 		s.log.Info("the AI coach has reached its cap for this match; it now answers only when asked", "cap", set.AI.MaxPerMatch)
@@ -99,6 +131,7 @@ func (s *Server) maybeAskAI(st *gsi.State, matchID string, res coach.Result, set
 		question = ""
 	}
 	if reason != "" {
+		s.ai.deathAsked()
 		s.askAI(reason, question, matchID, set, true)
 	}
 }
