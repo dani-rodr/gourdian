@@ -1,25 +1,52 @@
 name: Windows build
 
-# Builds the Windows installer and exe for trying a branch out, with no release and no
-# signature. The files are at the bottom of the run's page, under Artifacts.
+# Builds the Windows installer and exe, unsigned. On main it also publishes them as a release
+# with the next version: VERSION gives the major and minor number, and the last number goes up
+# by one with each release. So after VERSION 1.11.0 come 1.11.1, 1.11.2 and so on, and changing
+# VERSION to 1.12.0 starts again at 1.12.1. On other branches the files are at the bottom of
+# the run's page, under Artifacts.
 on:
   workflow_dispatch:
   push:
     branches: [main, live-coach]
+    # The app fetches new rules and the coaching guide by itself, so they need no new installer.
+    paths-ignore: ['rules/**', '**.md']
 
 permissions:
   contents: read
 
+# One at a time on a branch, so two pushes can't take the same version.
+concurrency:
+  group: windows-build-${{ github.ref }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      previous: ${{ steps.version.outputs.previous }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the tags say which versions are taken
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: make test
       - run: make lint
+      - name: Work out the version
+        id: version
+        run: |
+          base=$(tr -d '[:space:]' < VERSION); base=${base%%-*}
+          previous=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
+          last=$(git tag --list "v${base%.*}.*" | sed -nE 's/^v[0-9]+\.[0-9]+\.([0-9]+)$/\1/p' | sort -n | tail -n 1)
+          patch=${base##*.}
+          if [ -n "$last" ] && [ "$last" -gt "$patch" ]; then patch=$last; fi
+          version="${base%.*}.$((patch + 1))"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then version="$version-test.$GITHUB_RUN_NUMBER"; fi
+          echo "version=$version" | tee -a "$GITHUB_OUTPUT"
+          echo "previous=$previous" | tee -a "$GITHUB_OUTPUT"
+          echo "$version" > VERSION
       - run: make winres windows
       - uses: actions/upload-artifact@v7
         with:
@@ -47,7 +74,7 @@ jobs:
           $iscc = Find-Iscc
           if (-not $iscc) { choco install innosetup --no-progress -y; $iscc = Find-Iscc }
           if (-not $iscc) { throw 'ISCC.exe not found after installing Inno Setup' }
-          $version = (Get-Content VERSION -Raw).Trim()
+          $version = '${{ needs.build.outputs.version }}'
           $stage = Join-Path $env:RUNNER_TEMP 'stage'
           New-Item -ItemType Directory -Force $stage, dist | Out-Null
           Copy-Item bin\gourdian.exe (Join-Path $stage 'Gourdian.exe')
@@ -60,3 +87,37 @@ jobs:
           name: gourdian-installer
           path: dist/Gourdian-Setup-*.exe
           if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, installer]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: gourdian-installer
+          path: out
+      # The file keeps one name, so releases/latest/download/Gourdian-Setup.exe is always the newest.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          PREVIOUS: ${{ needs.build.outputs.previous }}
+        run: |
+          mv out/Gourdian-Setup-*.exe Gourdian-Setup.exe
+          {
+            echo "Download **Gourdian-Setup.exe** below and run it. Your settings and statistics are kept."
+            echo
+            echo "It isn't signed, so Windows may warn you: choose **More info**, then **Run anyway**."
+            echo
+            echo "### What changed"
+            echo
+            if [ -n "$PREVIOUS" ]; then git log --no-merges --format='- %s' "$PREVIOUS..HEAD"; else git log --no-merges --format='- %s' -n 25; fi
+          } > notes.md
+          gh release create "v$VERSION" Gourdian-Setup.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Gourdian $VERSION" --notes-file notes.md --latest
