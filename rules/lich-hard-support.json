@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "overrides": {
     "death": {
       "voice": "silent"
@@ -759,7 +759,7 @@
     },
     {
       "id": "custom-lane-type",
-      "name": "Lane plan: name it",
+      "name": "Lane briefing",
       "enabled": true,
       "category": "focus",
       "roles": [
@@ -768,7 +768,7 @@
       ],
       "when": {
         "type": "schedule",
-        "first": -60
+        "first": -75
       },
       "match": "all",
       "if": [],
@@ -776,7 +776,7 @@
         "text": "Who is their offlaner? Name the lane before it starts: KILL (you have a stun or slow, they can't escape), FARM (nobody can kill) or SURVIVE (they out-damage you)",
         "speech": "Name the lane: kill, farm, or survive. It decides when you fight.",
         "severity": "info",
-        "ask": "The lane starts in a minute. From these enemy heroes, who will most likely lane against me, is that a lane to kill, farm or survive, and what is the first thing to do?",
+        "ask": "Brief me before the lane starts. If you are given the enemy heroes, make your best guess at the two who will lane against me: name them, call it a kill, farm or survive lane, and say what to do first and what to respect. If you aren't given any enemy hero, don't name one: give me the opening plan that suits my hero and my own carry.",
         "silent": true
       }
     },
@@ -991,7 +991,7 @@
     },
     {
       "id": "custom-lane-zone",
-      "name": "Lane 1:00 check regen",
+      "name": "Lane 1:00 lane briefing",
       "enabled": true,
       "category": "focus",
       "roles": [
@@ -1018,7 +1018,7 @@
         "text": "Click both enemies: regen, armor, sentries. Hit the one with the least, because whoever runs out of regen first loses the lane. Ask: who is that?",
         "speech": "Check their regen. Hit whoever has the least.",
         "severity": "info",
-        "ask": "Give me the plan for my lane against the enemies I am laning against now: who do I hit first, what must I respect, and when do we win a fight?",
+        "ask": "Brief me on my lane, now that my opponents have shown themselves: name the two enemies I am laning against, call it a kill, farm or survive lane, and give me the one rule that wins or saves this lane against those two.",
         "silent": true
       }
     },
@@ -3130,7 +3130,7 @@
     },
     {
       "id": "custom-lane-ask-zone",
-      "name": "Ask: Lane plan (low health)",
+      "name": "Ask: Lane briefing (low health)",
       "enabled": true,
       "category": "focus",
       "roles": [
@@ -3154,10 +3154,10 @@
         }
       ],
       "then": {
-        "text": "Lane plan: the coach is looking",
+        "text": "Lane briefing: the coach is looking",
         "severity": "info",
         "silent": true,
-        "ask": "Give me the plan for my lane against the enemies I am laning against now: who do I hit first, what must I respect, and when do we win a fight?"
+        "ask": "Brief me on my lane, now that my opponents have shown themselves: name the two enemies I am laning against, call it a kill, farm or survive lane, and give me the one rule that wins or saves this lane against those two."
       }
     },
     {
