@@ -59,6 +59,7 @@ type aiState struct {
 	asked   bool
 	lastAsk int
 	waiting deathQuestion
+	said    []string // the coach's latest answer, as read aloud
 	// asks is the requests made on the trainer's own initiative this match, which the cap is on.
 	asks int
 
@@ -248,7 +249,7 @@ func (s *Server) askAI(reason, question, matchID string, set config.Settings, li
 			s.log.Warn("AI coach failed", "provider", provider.Info().ID, "err", err)
 			s.providers.Failed(provider, err)
 			// Only while it still fits the moment.
-			if live && time.Since(started) < 30*time.Second {
+			if time.Since(started) < 30*time.Second {
 				s.sayInstead(behind, set)
 			}
 			return
@@ -266,6 +267,13 @@ func (s *Server) askAI(reason, question, matchID string, set config.Settings, li
 			tips = append(tips, coach.Tip{Rule: "ai", Category: "ai", Severity: coach.Info,
 				Text: a.Text(), Speech: spoken(a, set.VoiceDetail, in.Unhurried), Clock: snap.Clock, At: time.Now()})
 		}
+		said := make([]string, 0, len(tips))
+		for _, tip := range tips {
+			said = append(said, tip.Speech)
+		}
+		s.ai.mu.Lock()
+		s.ai.said = said
+		s.ai.mu.Unlock()
 		s.emitTips(matchID, tips, s.cfg.Settings())
 		s.log.Info("AI coach answered", "provider", provider.Info().ID, "took", time.Since(started).Round(100*time.Millisecond))
 	})
@@ -469,6 +477,18 @@ func (s *Server) reviewMatch(m model.MatchSummary, set config.Settings, force bo
 	return true
 }
 
+// askedByHand is the question behind the advice key. Pressed again and again, it moves on.
+const askedByHand = "Look at my situation right now. What is the one most useful thing for me to do in the next minute, and why? " +
+	"If you told me that already in the last few minutes and nothing changed, give me the next most useful thing instead."
+
+// adviceSpeaking reports whether the coach's last answer is still being read aloud.
+func (s *Server) adviceSpeaking() bool {
+	s.ai.mu.Lock()
+	said := s.ai.said
+	s.ai.mu.Unlock()
+	return s.speaker != nil && slices.ContainsFunc(said, s.speaker.Saying)
+}
+
 func (s *Server) handleAIAsk(w http.ResponseWriter, r *http.Request) {
 	set := s.cfg.Settings()
 	snap := s.engine.Snapshot(set)
@@ -480,11 +500,19 @@ func (s *Server) handleAIAsk(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "no hero yet: start a match first", http.StatusConflict)
 		return
 	}
-	reason := "the player asked for advice during the match"
+	if s.adviceSpeaking() {
+		http.Error(w, "the coach is still talking; ask again when it has finished", http.StatusConflict)
+		return
+	}
+	// During a match it goes as a question, which always gets an answer, a short one with its
+	// reason: someone who pressed a key should never be left wondering whether it worked.
+	reason, question := "the player pressed the key for advice", askedByHand
 	if !snap.InMatch {
+		question = ""
 		reason = "the player asked for advice after the match; focus on what to do differently next game"
 	}
-	if !s.askAI(reason, "", snap.MatchID, set, false) {
+	if !s.askAI(reason, question, snap.MatchID, set, false, coach.Tip{Rule: "ai", Quiet: true, Ask: question,
+		Severity: coach.Info, Text: "The coach couldn't answer", Speech: "The coach couldn't answer. Try again."}) {
 		http.Error(w, "the coach is still answering the previous question", http.StatusConflict)
 		return
 	}

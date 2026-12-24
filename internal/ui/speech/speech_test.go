@@ -189,3 +189,24 @@ done
 		return last > 0 && slices.Contains(lines[slices.Index(lines, "Руна силы через 15 секунд"):last], "!lang ru")
 	})
 }
+
+// Saying covers a line from the moment it is asked for until it has been read out.
+func TestSaying(t *testing.T) {
+	s := &Speaker{wake: make(chan struct{}, 1)}
+	s.SayIn("en", "Go  pull.", "", false)
+	if !s.Saying("Go pull.") || s.Saying("Something else") || s.Saying("") {
+		t.Error("only the waiting line counts as being said")
+	}
+	s.mu.Lock()
+	s.queue, s.current = nil, "Go pull."
+	s.mu.Unlock()
+	if !s.Saying("Go pull.") {
+		t.Error("the line being read counts too")
+	}
+	s.mu.Lock()
+	s.current = ""
+	s.mu.Unlock()
+	if s.Saying("Go pull.") {
+		t.Error("a finished line doesn't")
+	}
+}

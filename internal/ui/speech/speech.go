@@ -269,6 +269,14 @@ func (s *Speaker) SayIn(lang, text, fallback string, urgent bool) {
 	s.signal()
 }
 
+// Saying reports whether text is being read aloud or is waiting for its turn.
+func (s *Speaker) Saying(text string) bool {
+	text = strings.Join(strings.Fields(text), " ")
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return text != "" && (s.current == text || slices.ContainsFunc(s.queue, func(u utterance) bool { return u.text == text }))
+}
+
 func (s *Speaker) SetRate(rate int) {
 	s.mu.Lock()
 	s.rate = rate
