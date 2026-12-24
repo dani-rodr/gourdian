@@ -140,7 +140,7 @@ func (s *Server) askAI(reason, question, matchID string, set config.Settings, li
 		return false
 	}
 	in := s.aiInput(reason, matchID, set)
-	in.Question = question
+	in.Question, in.Guide = question, s.coachingGuide(set.Role)
 	prompt := prompts.Prompt(in)
 	s.ai.usage.live.Add(1)
 	s.ai.usage.thisMatch.Add(1)

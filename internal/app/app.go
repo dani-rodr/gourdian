@@ -128,7 +128,8 @@ func Run(o Options) error {
 		}
 	}
 	go srv.Run(ctx)
-	go srv.KeepRules(ctx, rulepack.Shipped, rulepack.URL)
+	srv.UseGuide(rulepack.Guide)
+	go srv.KeepRules(ctx, rulepack.Shipped, rulepack.URL, rulepack.GuideURL)
 
 	httpSrv := &http.Server{
 		Handler:           server.Guard(srv.Handler()),

@@ -5,9 +5,16 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+	"sync"
 	"time"
 
 	"gourdian/internal/coaching/rules"
+	"gourdian/internal/game/dota"
 )
 
 const (
@@ -16,9 +23,65 @@ const (
 	packMaxBytes   = 2 << 20
 )
 
+// guideFile is the newest coaching guide fetched, for a start without a connection.
+const (
+	guideFile = "coaching.md"
+	// maxGuide keeps the guide a page or two: it goes along with every live question.
+	maxGuide = 12000
+)
+
+var guideVersion = regexp.MustCompile(`^<!-- version: (\d+) -->\s*`)
+
+// guide is the coaching guide in use.
+type guide struct {
+	mu      sync.Mutex
+	version int
+	text    string
+}
+
+// UseGuide takes a coaching guide into use if it is newer than the one there, or than the one
+// kept from an earlier start, and says whether it did.
+func (s *Server) UseGuide(data []byte) bool {
+	s.guide.mu.Lock()
+	defer s.guide.mu.Unlock()
+	if s.guide.version == 0 {
+		if kept, err := os.ReadFile(filepath.Join(s.workDir, guideFile)); err == nil {
+			s.guide.take(kept)
+		}
+	}
+	if !s.guide.take(data) {
+		return false
+	}
+	s.log.Info("coaching guide in use", "version", s.guide.version)
+	return true
+}
+
+func (g *guide) take(data []byte) bool {
+	m := guideVersion.FindSubmatch(data)
+	if m == nil || len(data) > maxGuide {
+		return false
+	}
+	version, err := strconv.Atoi(string(m[1]))
+	if err != nil || version <= g.version {
+		return false
+	}
+	g.version, g.text = version, strings.TrimSpace(string(data[len(m[0]):]))
+	return true
+}
+
+// coachingGuide is the guide for a support, whom it is written for, and "" for the rest.
+func (s *Server) coachingGuide(role string) string {
+	if role != dota.HardSupport && role != dota.SoftSupport {
+		return ""
+	}
+	s.guide.mu.Lock()
+	defer s.guide.mu.Unlock()
+	return s.guide.text
+}
+
 // KeepRules puts the shipped rule pack in place, then looks at url for a newer one until ctx
 // ends: the app runs in the tray for days, so once at the start isn't enough.
-func (s *Server) KeepRules(ctx context.Context, shipped []byte, url string) {
+func (s *Server) KeepRules(ctx context.Context, shipped []byte, url, guideURL string) {
 	s.syncPack(shipped, "the app")
 	for {
 		if s.cfg.Settings().RuleUpdates {
@@ -28,6 +91,13 @@ func (s *Server) KeepRules(ctx context.Context, shipped []byte, url string) {
 				return
 			} else {
 				s.syncPack(data, "GitHub")
+			}
+			if data, err := fetchPack(ctx, guideURL); err != nil {
+				s.log.Info("couldn't look for a newer coaching guide; keeping the one in use", "err", err)
+			} else if s.UseGuide(data) {
+				if err := os.WriteFile(filepath.Join(s.workDir, guideFile), data, 0o644); err != nil {
+					s.log.Warn("couldn't keep the newer coaching guide for the next start", "err", err)
+				}
 			}
 		}
 		select {

@@ -65,15 +65,22 @@ If the player is on the enemy half, low on health or mana, or without an ally cl
 The data never says what killed the player: you know only where they died and which enemies were seen near. Don't name a killer, a spell or a kind of damage as the cause, and don't reason from one.`
 
 // Sees is what this request can tell the coach, which decides what it is told not to make up.
-type Sees struct{ Lineup, Map, Items, Question bool }
+type Sees struct {
+	Lineup, Map, Items, Question bool
+	Guide                        string // how to coach this player, if there is a guide
+}
 
 // Sees looks through the input for what is there.
 func (in Input) Sees() Sees {
-	return Sees{Lineup: len(in.Enemies) > 0, Map: in.Facts.Map != nil, Items: len(in.EnemyItems) > 0, Question: in.Question != ""}
+	return Sees{Lineup: len(in.Enemies) > 0, Map: in.Facts.Map != nil, Items: len(in.EnemyItems) > 0, Question: in.Question != "", Guide: in.Guide}
 }
 
 func liveSystem(sees Sees) string {
 	system := liveSystemPrompt
+	// Before the rest, which says what the data can't tell and how long an answer is: those win.
+	if sees.Guide != "" {
+		system += "\n\nThis is how to coach this player. Use what fits the moment, and never recite it. The facts of this match come first, and so do the limits that follow it.\n\n<coaching_guide>\n" + sees.Guide + "\n</coaching_guide>"
+	}
 	switch {
 	case sees.Lineup && !sees.Map && !sees.Items:
 		system += seesTheLineup + namesAreAll
@@ -171,6 +178,8 @@ type Input struct {
 	EnemyItems []string
 	// Question is what a rule asked the coach to answer; Reason is why it is asked otherwise.
 	Question string
+	// Guide is how to coach this player, which goes into the instructions rather than the facts.
+	Guide string
 }
 
 type ReviewInput struct {

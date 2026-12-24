@@ -84,6 +84,7 @@ type Server struct {
 	draft   draftBoard
 	ai      aiState
 	enemies enemyNotes
+	guide   guide
 	voice   voiceState
 	overlay overlayReport
 	alerts  alertQueue

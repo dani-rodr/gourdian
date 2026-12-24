@@ -357,3 +357,14 @@ func TestWhatTheCoachSeesDecidesWhatItIsTold(t *testing.T) {
 		t.Error("with nothing known the coach should be told so")
 	}
 }
+
+func TestTheGuideComesBeforeTheLimits(t *testing.T) {
+	got := liveSystem(Sees{Guide: "Be kind.", Question: true})
+	guide, limits := strings.Index(got, "Be kind."), strings.Index(got, answersAQuestion)
+	if guide < 0 || limits < guide {
+		t.Error("the limits have to have the last word")
+	}
+	if strings.Contains(liveSystem(Sees{}), "coaching_guide") {
+		t.Error("without a guide nothing is said about one")
+	}
+}
