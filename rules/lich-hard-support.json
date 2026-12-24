@@ -3735,7 +3735,7 @@
         "text": "Nearly there: {next_item}. Before you buy, check it still fits this game: who is killing you, and what have they bought?",
         "speech": "Your next item is close. Check it still fits.",
         "severity": "info",
-        "ask": "I can soon afford {next_item}. Is it still the best next item for this game? Judge by who is killing me, how my deaths happened, the enemy heroes and the items they have. Name one item and why, or tell me to save."
+        "ask": "I can soon afford {next_item}. Is it still the best next item for this game? Judge by the enemy heroes, their items, and where I died and who was near. Name one item and why, or tell me to save. If I am in danger right now, say that first."
       },
       "each": "next_item",
       "max": 6
