@@ -166,6 +166,19 @@ func (a *aiState) due(matchID string, clock int, died, question, ready bool, set
 	return reason, capped
 }
 
+// unhurried says the player isn't playing right now: they are dead, or waiting for the horn.
+func unhurried(snap coach.Snapshot) bool {
+	return snap.Clock < 0 || snap.Hero != nil && !snap.Hero.Alive
+}
+
+// spoken is what is read aloud of an answer.
+func spoken(a prompts.Advice, detail string, unhurried bool) string {
+	if detail == config.DetailComplete {
+		return a.Text()
+	}
+	return a.Speech(unhurried)
+}
+
 // askAI drops live answers that arrive after the match ended; answers the player asked for are always shown.
 func (s *Server) askAI(reason, question, matchID string, set config.Settings, live bool) bool {
 	provider, choice, ok := s.providers.Pick(set.AI.Live, set.AI)
@@ -174,6 +187,7 @@ func (s *Server) askAI(reason, question, matchID string, set config.Settings, li
 	}
 	in := s.aiInput(reason, matchID, set)
 	in.Question, in.Guide = question, s.coachingGuide(set.Role)
+	in.Unhurried = question != "" && set.VoiceDetail != config.DetailShort && unhurried(in.Snapshot)
 	prompt := prompts.Prompt(in)
 	s.ai.usage.live.Add(1)
 	s.ai.usage.thisMatch.Add(1)
@@ -213,7 +227,7 @@ func (s *Server) askAI(reason, question, matchID string, set config.Settings, li
 		tips := make([]coach.Tip, 0, len(suggestions))
 		for _, a := range suggestions {
 			tips = append(tips, coach.Tip{Rule: "ai", Category: "ai", Severity: coach.Info,
-				Text: a.Text(), Speech: a.Speech(), Clock: snap.Clock, At: time.Now()})
+				Text: a.Text(), Speech: spoken(a, set.VoiceDetail, in.Unhurried), Clock: snap.Clock, At: time.Now()})
 		}
 		s.emitTips(matchID, tips, s.cfg.Settings())
 		s.log.Info("AI coach answered", "provider", provider.Info().ID, "took", time.Since(started).Round(100*time.Millisecond))

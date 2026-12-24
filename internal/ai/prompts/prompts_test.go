@@ -374,18 +374,21 @@ func TestAnswerIsShortToHearAndWholeToRead(t *testing.T) {
 	set := config.Default().Settings.AI
 	p := &fakeProvider{answer: `{"say":"Walk back to Sven. Void Spirit is missing.","more":"He was last seen near bottom."}`}
 	a, err := Answer(t.Context(), p, set.Live, set, "en", "prompt", Sees{Question: true})
-	if err != nil || a.Speech() != "Walk back to Sven. Void Spirit is missing." || a.Text() != "Walk back to Sven. Void Spirit is missing. He was last seen near bottom." {
+	if err != nil || a.Speech(false) != "Walk back to Sven. Void Spirit is missing." || a.Text() != "Walk back to Sven. Void Spirit is missing. He was last seen near bottom." {
 		t.Fatalf("Answer = %+v, %v", a, err)
 	}
 	if p.got.Schema != answerSchema || !strings.Contains(p.got.System, answersAQuestion) {
 		t.Fatalf("request = %+v", p.got)
 	}
 	long := Advice{Say: "Go to Sven now. He is strong. Then walk with him to the river, place a ward there, and wait for the others before you push the next wave in top lane."}
-	if got := long.Speech(); got != "Go to Sven now. He is strong." {
+	if got := long.Speech(false); got != "Go to Sven now. He is strong." {
 		t.Errorf("speech = %q", got)
 	}
+	if long.Speech(true) != long.Say {
+		t.Error("there is time for all of it while dead")
+	}
 	one := Advice{Say: strings.Repeat("word ", 30) + "end."}
-	if one.Speech() != one.Say {
+	if one.Speech(false) != one.Say {
 		t.Error("a single long sentence has nowhere to be cut")
 	}
 	if _, err := Answer(t.Context(), &fakeProvider{answer: `{"say":" ","more":"x"}`}, set.Live, set, "en", "prompt", Sees{}); err == nil {

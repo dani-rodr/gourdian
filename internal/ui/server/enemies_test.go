@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"gourdian/internal/ai/prompts"
 	"gourdian/internal/coaching/coach"
 	"gourdian/internal/sys/config"
 )
@@ -141,5 +142,21 @@ func TestDeathQuestionWaitsItsTurn(t *testing.T) {
 	a.busy.Store(false)
 	if got := ask(430, false, ""); got != "" {
 		t.Fatalf("30 seconds after the death is too late: got %q", got)
+	}
+}
+
+func TestVoiceDetail(t *testing.T) {
+	a := prompts.Advice{Say: "Walk back to Sven. He is strong.", More: "Lion is missing."}
+	for detail, want := range map[string]string{
+		config.DetailShort:    "Walk back to Sven. He is strong.",
+		config.DetailBalanced: "Walk back to Sven. He is strong.",
+		config.DetailComplete: "Walk back to Sven. He is strong. Lion is missing.",
+	} {
+		if got := spoken(a, detail, false); got != want {
+			t.Errorf("%s: %q", detail, got)
+		}
+	}
+	if !unhurried(coach.Snapshot{Clock: -60}) || !unhurried(coach.Snapshot{Clock: 600, Hero: &coach.HeroView{}}) || unhurried(coach.Snapshot{Clock: 600, Hero: &coach.HeroView{Alive: true}}) {
+		t.Error("there is time to listen only while dead or before the horn")
 	}
 }

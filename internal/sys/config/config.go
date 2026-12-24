@@ -43,6 +43,13 @@ const (
 	SpeakUrgent    = "urgent"
 )
 
+// Voice details decide how much of the AI coach's answer is read aloud; the screen has all of it.
+const (
+	DetailShort    = "short"    // an order and its reason, always
+	DetailBalanced = "balanced" // longer while dead or before the horn, when there is time to listen
+	DetailComplete = "complete" // everything the screen shows
+)
+
 type AIChoice struct {
 	Provider string `json:"provider"`
 	Model    string `json:"model"`
@@ -242,6 +249,7 @@ type Settings struct {
 	Voice         string   `json:"voice"`
 	VoiceRate     int      `json:"voice_rate"` // -10 (slow) .. 10 (fast)
 	VoiceLevel    string   `json:"voice_level"`
+	VoiceDetail   string   `json:"voice_detail"`
 	DisabledRules []string `json:"disabled_rules"`
 	// RulesOffSeen are the rules shipOff has switched off once, so turning one back on sticks.
 	RulesOffSeen []string          `json:"rules_off_seen,omitempty"`
@@ -322,6 +330,9 @@ func (s Settings) Validate() error {
 	}
 	if !slices.Contains([]string{SpeakAll, SpeakImportant, SpeakUrgent}, s.VoiceLevel) {
 		return fmt.Errorf("unknown voice level %q", s.VoiceLevel)
+	}
+	if !slices.Contains([]string{DetailShort, DetailBalanced, DetailComplete}, s.VoiceDetail) {
+		return fmt.Errorf("unknown voice detail %q", s.VoiceDetail)
 	}
 	for hero, role := range s.HeroRoles {
 		if !slices.Contains(dota.Roles, role) {
@@ -419,6 +430,7 @@ func Default() Config {
 			QuietInFights: true,
 			VoiceRate:     1,
 			VoiceLevel:    SpeakAll,
+			VoiceDetail:   DetailBalanced,
 			Timings:       dota.DefaultTimings(),
 			Picks:         picks.DefaultTuning(),
 			AI: AISettings{Enabled: true, Review: true, Draft: true, Interval: 180,

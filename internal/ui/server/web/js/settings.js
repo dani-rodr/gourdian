@@ -45,6 +45,7 @@ onSettings((c) => {
   $('voice').value = s.voice;
   $('voice').querySelector('option[value=system]').disabled = !c.system_voice;
   $('voice-level').value = s.voice_level;
+  $('voice-detail').value = s.voice_detail;
   $('rate').value = s.voice_rate;
   $('rate-v').textContent = s.voice_rate > 0 ? `+${s.voice_rate}` : s.voice_rate;
   $('voice-missing').hidden = !(!c.natural_voice && s.language !== 'en' && s.voice === 'system' && c.voice_langs && !c.voice_langs.includes(s.language));
@@ -104,6 +105,7 @@ $('hero-roles').addEventListener('click', (e) => {
 
 $('voice').addEventListener('change', (e) => saveSettings({ voice: e.target.value }));
 $('voice-level').addEventListener('change', (e) => saveSettings({ voice_level: e.target.value }));
+$('voice-detail').addEventListener('change', (e) => saveSettings({ voice_detail: e.target.value }));
 $('rate').addEventListener('input', (e) => { $('rate-v').textContent = e.target.value > 0 ? `+${e.target.value}` : e.target.value; });
 $('rate').addEventListener('change', (e) => saveSettings({ voice_rate: Number(e.target.value) }));
 $('test-voice').addEventListener('click', async () => {

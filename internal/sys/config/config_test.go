@@ -70,6 +70,7 @@ func TestValidateRejectsBadValues(t *testing.T) {
 		"role":       func(s *Settings) { s.Role = "jungler" },
 		"voice":      func(s *Settings) { s.Voice = "loud" },
 		"level":      func(s *Settings) { s.VoiceLevel = "some" },
+		"detail":     func(s *Settings) { s.VoiceDetail = "wordy" },
 		"effort":     func(s *Settings) { s.AI.Live.Effort = "extreme" },
 		"provider":   func(s *Settings) { s.AI.Reviews.Provider = "" },
 		"custom url": func(s *Settings) { s.AI.CustomURL = "localhost:11434" },

@@ -64,6 +64,8 @@ This time the player set up a question to be answered at this moment; it is give
 
 "more" is one sentence of at most 20 words that only shows on their screen, below what you say: the fact behind it or what to do after. Don't repeat "say" in it.
 
+Only when the request says they have time to listen, "say" may take up to 30 words in three short sentences: what to do, why, and one rule to keep for the next few minutes. When they just died, start with what went wrong, as far as the data shows it.
+
 If the data can't settle it, let "say" name the one thing to look at and what it decides.
 
 The player never hears or sees that question and can't reply: they only hear "say", read aloud during the match. So write it as a coach's instruction that makes sense on its own. Name what you are talking about, never open with yes, no or a bare hero or item name, and never ask them anything back.
@@ -188,6 +190,9 @@ type Input struct {
 	EnemyItems []string
 	// Question is what a rule asked the coach to answer; Reason is why it is asked otherwise.
 	Question string
+	// Unhurried says the player isn't playing right now, so an answer to Question may be longer.
+	// It goes in the prompt and not in the system prompt, which stays the same to be cached.
+	Unhurried bool
 	// Guide is how to coach this player, which goes into the instructions rather than the facts.
 	Guide string
 }
@@ -291,6 +296,9 @@ func Prompt(in Input) string {
 	w.line("Why you're being asked: %s", in.Reason)
 	if in.Question != "" {
 		w.line("Question to answer: %s", in.Question)
+		if in.Unhurried {
+			w.line("They have time to listen: they are dead, or the match hasn't started.")
+		}
 	}
 	w.heroFacts(in.Hero)
 	f := in.Facts
@@ -714,19 +722,27 @@ type Advice struct {
 // Text is the whole answer, for the screen.
 func (a Advice) Text() string { return strings.TrimSpace(a.Say + " " + a.More) }
 
-// maxSpoken is the most words read aloud. It leaves some room over what the prompt asks for.
-const maxSpoken = 22
+// The most words read aloud, while playing and with time to listen. They leave some room over
+// what the prompt asks for.
+const (
+	maxSpoken          = 22
+	maxSpokenUnhurried = 42
+)
 
 // Speech is Say, cut after a sentence when the coach ran on: a long answer can't be taken in
 // during a match, and the screen has all of it.
-func (a Advice) Speech() string {
-	if len(strings.Fields(a.Say)) <= maxSpoken {
+func (a Advice) Speech(unhurried bool) string {
+	limit := maxSpoken
+	if unhurried {
+		limit = maxSpokenUnhurried
+	}
+	if len(strings.Fields(a.Say)) <= limit {
 		return a.Say
 	}
 	end, words := 0, 0
 	for _, sentence := range strings.SplitAfter(a.Say, ". ") {
 		words += len(strings.Fields(sentence))
-		if end > 0 && words > maxSpoken {
+		if end > 0 && words > limit {
 			break
 		}
 		end += len(sentence)
