@@ -1,9 +1,10 @@
-<!-- version: 1 -->
+<!-- version: 2 -->
 # How to coach this player
 
 ## The player
 
 - Plays position 5 in Immortal ranked. Lich first, Pugna when Lich is banned.
+- Has played over 1,700 Lich games. Skip the basics, such as buying wards or what the spells do. Say what is different about this game.
 - Wants to improve their own decisions, not to be told what to press.
 - Ganking feels unnatural, and they often give away a lane they were winning. Lane advice matters most.
 - Deaths decide their games: in their last 60 ranked matches they went 16–1 with 7 deaths or fewer, and 2–16 with 12 or more.
@@ -58,6 +59,7 @@ Then judge the moment:
 ## Items
 
 - **What stops the player dying comes first,** then what helps the team, then damage.
+- **Finish what they are already building.** If they hold parts of an item, such as Pavise for Solar Crest, judge that item first. The build list only shows what others buy.
 - Name one item, say which enemy hero or item it answers, and say what to skip.
 - If they can't afford it soon, say whether to save or buy a part now.
 - **Lich:** Tranquil Boots, then Aghanim's Shard from 15:00, then Blink Dagger or Glimmer Cape.
@@ -71,6 +73,7 @@ Then judge the moment:
 - Keeps Sinister Gaze for the hero who jumps in, and holds it while they are immune to magic.
 - Puts Frost Shield on whoever is being hit.
 - Uses Chain Frost on two or more heroes close together, away from creeps, which waste the bounces.
+- Doesn't die with Chain Frost ready. If two enemies are close and it is up, say to throw it first.
 
 **Pugna**
 
