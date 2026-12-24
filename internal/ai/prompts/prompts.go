@@ -54,13 +54,19 @@ const seesNotedItems = `
 
 You are given the items the player noted on some enemy heroes. They were true when the player looked and may be out of date. Never invent an enemy's other items, level or health.`
 
-// answersAQuestion loosens the live prompt for a rule that asks something: the player wants the
-// decision and its reason, which twenty words can't hold.
+// answersAQuestion is for a rule that asks something: the player wants the decision and its
+// reason, few enough words to take in by ear while playing, and the rest to read.
 const answersAQuestion = `
 
-This time the player set up a question to be answered at this moment; it is given as "Question to answer". Answer it in exactly one suggestion of at most 35 words, whatever was said about length and about returning none: first the decision, then the reason from this match, so the player learns to make the call themselves. If the data can't settle it, say which one thing to look at on the screen and what each case means.
+This time the player set up a question to be answered at this moment; it is given as "Question to answer". Always answer it, once, in two parts, whatever was said about length and about returning none.
 
-The player never hears or sees that question and can't reply: they only hear your suggestion, read aloud during the match. So write it as a coach's instruction that makes sense on its own. Name what you are talking about, never open with yes, no or a bare hero or item name, and never ask them anything back.
+"say" is read aloud while they play, so it must be understood at first hearing: at most 15 words in two short sentences. The first is the one thing to do, starting with the verb. The second is why, from this match, so the player learns to make the call themselves. One idea, plain words, no lists, no clock times, and a number only when it is the reason. For example: "Walk back to Sven. Void Spirit is missing, and he jumps lone supports." Or: "Finish Glimmer Cape. You keep dying to one hero who reaches you."
+
+"more" is one sentence of at most 20 words that only shows on their screen, below what you say: the fact behind it or what to do after. Don't repeat "say" in it.
+
+If the data can't settle it, let "say" name the one thing to look at and what it decides.
+
+The player never hears or sees that question and can't reply: they only hear "say", read aloud during the match. So write it as a coach's instruction that makes sense on its own. Name what you are talking about, never open with yes, no or a bare hero or item name, and never ask them anything back.
 
 If the player is on the enemy half, low on health or mana, or without an ally close by while enemies are near or out of sight, open with that danger and what to do about it, even when the question is about something else.
 
@@ -104,6 +110,8 @@ func liveSystem(sees Sees) string {
 }
 
 const liveSchema = `{"type":"object","properties":{"tips":{"type":"array","items":{"type":"string"},"minItems":0,"maxItems":2}},"required":["tips"],"additionalProperties":false}`
+
+const answerSchema = `{"type":"object","properties":{"say":{"type":"string"},"more":{"type":"string"}},"required":["say","more"],"additionalProperties":false}`
 
 const reviewSystemPrompt = `You are a Dota 2 coach reviewing a match the player just finished. Their goal is to climb in MMR, so the review should change what they do in their next game.
 
@@ -695,6 +703,49 @@ func Suggest(ctx context.Context, p ai.Provider, choice config.AIChoice, set con
 	}
 	tips := slices.DeleteFunc(out.Tips, func(t string) bool { return strings.TrimSpace(t) == "" })
 	return tips[:min(len(tips), 2)], nil
+}
+
+// Advice is the answer to a rule's question: Say is read aloud, More only goes on the screen.
+type Advice struct {
+	Say  string `json:"say"`
+	More string `json:"more"`
+}
+
+// Text is the whole answer, for the screen.
+func (a Advice) Text() string { return strings.TrimSpace(a.Say + " " + a.More) }
+
+// maxSpoken is the most words read aloud. It leaves some room over what the prompt asks for.
+const maxSpoken = 22
+
+// Speech is Say, cut after a sentence when the coach ran on: a long answer can't be taken in
+// during a match, and the screen has all of it.
+func (a Advice) Speech() string {
+	if len(strings.Fields(a.Say)) <= maxSpoken {
+		return a.Say
+	}
+	end, words := 0, 0
+	for _, sentence := range strings.SplitAfter(a.Say, ". ") {
+		words += len(strings.Fields(sentence))
+		if end > 0 && words > maxSpoken {
+			break
+		}
+		end += len(sentence)
+	}
+	return strings.TrimSpace(a.Say[:end])
+}
+
+// Answer asks for the answer to a rule's question.
+func Answer(ctx context.Context, p ai.Provider, choice config.AIChoice, set config.AISettings, lang, prompt string, sees Sees) (Advice, error) {
+	var a Advice
+	req := ai.Request{System: withInstructions(liveSystem(sees), set, lang), Prompt: prompt, Schema: answerSchema, Model: choice.Model, Effort: choice.Effort}
+	if err := complete(ctx, p, req, &a); err != nil {
+		return Advice{}, err
+	}
+	a.Say, a.More = strings.TrimSpace(a.Say), strings.TrimSpace(a.More)
+	if a.Say == "" {
+		return Advice{}, errors.New("the coach returned an empty answer")
+	}
+	return a, nil
 }
 
 // RequestReview asks for a match review whose goals use only the given metrics.

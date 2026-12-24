@@ -184,7 +184,19 @@ func (s *Server) askAI(reason, question, matchID string, set config.Settings, li
 		ctx, cancel := context.WithTimeout(ctx, aiTimeout)
 		defer cancel()
 		started := time.Now()
-		suggestions, err := prompts.Suggest(ctx, provider, choice, set.AI, set.Language, prompt, in.Sees())
+		var suggestions []prompts.Advice
+		var err error
+		if question != "" {
+			var a prompts.Advice
+			a, err = prompts.Answer(ctx, provider, choice, set.AI, set.Language, prompt, in.Sees())
+			suggestions = []prompts.Advice{a}
+		} else {
+			var tips []string
+			tips, err = prompts.Suggest(ctx, provider, choice, set.AI, set.Language, prompt, in.Sees())
+			for _, t := range tips {
+				suggestions = append(suggestions, prompts.Advice{Say: t})
+			}
+		}
 		if err != nil {
 			s.log.Warn("AI coach failed", "provider", provider.Info().ID, "err", err)
 			s.providers.Failed(provider, err)
@@ -199,9 +211,9 @@ func (s *Server) askAI(reason, question, matchID string, set config.Settings, li
 			return
 		}
 		tips := make([]coach.Tip, 0, len(suggestions))
-		for _, text := range suggestions {
+		for _, a := range suggestions {
 			tips = append(tips, coach.Tip{Rule: "ai", Category: "ai", Severity: coach.Info,
-				Text: text, Speech: text, Clock: snap.Clock, At: time.Now()})
+				Text: a.Text(), Speech: a.Speech(), Clock: snap.Clock, At: time.Now()})
 		}
 		s.emitTips(matchID, tips, s.cfg.Settings())
 		s.log.Info("AI coach answered", "provider", provider.Info().ID, "took", time.Since(started).Round(100*time.Millisecond))
