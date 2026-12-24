@@ -168,38 +168,47 @@ func (s *Store) DeleteCustom(id string) error {
 
 // SetOverride stores changes to a built-in rule after checking them against its parameters.
 func (s *Store) SetOverride(id string, o coach.RuleOverride) error {
-	builtins := coach.BuiltinRules("en")
-	i := slices.IndexFunc(builtins, func(r coach.Rule) bool { return r.ID == id })
-	if i < 0 {
-		return fmt.Errorf("no built-in rule %q", id)
-	}
-	if o.Severity != "" && !slices.Contains([]string{"info", "warn", "urgent"}, o.Severity) {
-		return fmt.Errorf("unknown severity %q", o.Severity)
-	}
-	if o.Voice != "" && o.Voice != "speak" && o.Voice != "silent" {
-		return fmt.Errorf("unknown voice setting %q", o.Voice)
-	}
-	for _, role := range o.Roles {
-		if !slices.Contains(dota.Roles, role) {
-			return fmt.Errorf("unknown position %q", role)
-		}
-	}
-	if o.Spec != nil {
-		if builtins[i].Spec == nil {
-			return fmt.Errorf("%s is worked out in code, so its cards can't be changed", builtins[i].Label)
-		}
-		spec := *o.Spec
-		spec.ID, spec.Enabled = id, true
-		if err := spec.Validate(); err != nil {
-			return err
-		}
-		// An edited rule says everything itself, so the older per-field changes go.
-		o = coach.RuleOverride{Spec: &spec}
+	o, err := checkOverride(id, o)
+	if err != nil {
+		return err
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.file.Overrides[id] = o
 	return s.save()
+}
+
+// checkOverride returns the changes as they are stored.
+func checkOverride(id string, o coach.RuleOverride) (coach.RuleOverride, error) {
+	builtins := coach.BuiltinRules("en")
+	i := slices.IndexFunc(builtins, func(r coach.Rule) bool { return r.ID == id })
+	if i < 0 {
+		return o, fmt.Errorf("no built-in rule %q", id)
+	}
+	if o.Severity != "" && !slices.Contains([]string{"info", "warn", "urgent"}, o.Severity) {
+		return o, fmt.Errorf("unknown severity %q", o.Severity)
+	}
+	if o.Voice != "" && o.Voice != "speak" && o.Voice != "silent" {
+		return o, fmt.Errorf("unknown voice setting %q", o.Voice)
+	}
+	for _, role := range o.Roles {
+		if !slices.Contains(dota.Roles, role) {
+			return o, fmt.Errorf("unknown position %q", role)
+		}
+	}
+	if o.Spec != nil {
+		if builtins[i].Spec == nil {
+			return o, fmt.Errorf("%s is worked out in code, so its cards can't be changed", builtins[i].Label)
+		}
+		spec := *o.Spec
+		spec.ID, spec.Enabled = id, true
+		if err := spec.Validate(); err != nil {
+			return o, err
+		}
+		// An edited rule says everything itself, so the older per-field changes go.
+		o = coach.RuleOverride{Spec: &spec}
+	}
+	return o, nil
 }
 
 func (s *Store) ResetOverride(id string) error {

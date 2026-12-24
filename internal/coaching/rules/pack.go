@@ -56,7 +56,13 @@ func (s *Store) SyncPack(p Pack, dir string) (bool, error) {
 		return false, nil
 	}
 
-	mine := s.Get()
+	// Everything is worked out first and saved once: a hundred rules saved one by one take seconds.
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	mine := clone(s.file)
+	remove := func(id string) {
+		mine.Custom = slices.DeleteFunc(mine.Custom, func(r coach.RuleSpec) bool { return r.ID == id })
+	}
 	find := func(list []coach.RuleSpec, id string) (coach.RuleSpec, bool) {
 		if i := slices.IndexFunc(list, func(r coach.RuleSpec) bool { return r.ID == id }); i >= 0 {
 			return list[i], true
@@ -91,20 +97,22 @@ func (s *Store) SyncPack(p Pack, dir string) (bool, error) {
 		case have:
 			spec.Enabled = spec.Enabled && now.Enabled
 		}
-		if _, err := s.SaveCustom(spec); err != nil {
-			errs = append(errs, err)
+		if i := slices.IndexFunc(mine.Custom, func(r coach.RuleSpec) bool { return r.ID == spec.ID }); i >= 0 {
+			mine.Custom[i] = spec
+		} else {
+			mine.Custom = append(mine.Custom, spec)
 		}
 	}
 	gone := func(id string) bool { _, still := find(p.Custom, id); return !still }
 	for _, old := range last.Custom {
 		if now, have := find(mine.Custom, old.ID); have && gone(old.ID) && same(now, old) {
-			errs = append(errs, s.DeleteCustom(old.ID))
+			remove(old.ID)
 		}
 	}
 	if first {
 		for _, id := range retired {
 			if _, have := find(mine.Custom, id); have && gone(id) {
-				errs = append(errs, s.DeleteCustom(id))
+				remove(id)
 			}
 		}
 	}
@@ -114,7 +122,18 @@ func (s *Store) SyncPack(p Pack, dir string) (bool, error) {
 		if had && !have || have && !(had && reflect.DeepEqual(now, stored(old, id))) {
 			continue
 		}
-		errs = append(errs, s.SetOverride(id, o))
+		o, err := checkOverride(id, o)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		mine.Overrides[id] = o
+	}
+	before := s.file
+	s.file = mine
+	if err := s.save(); err != nil {
+		s.file = before
+		return false, errors.Join(append(errs, err)...)
 	}
 
 	p.Custom = kept
