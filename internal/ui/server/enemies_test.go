@@ -160,3 +160,16 @@ func TestVoiceDetail(t *testing.T) {
 		t.Error("there is time to listen only while dead or before the horn")
 	}
 }
+
+// When the coach can't answer, the rule that left the talking to it is heard after all.
+func TestTheRuleSpeaksWhenTheCoachCannot(t *testing.T) {
+	silent := coach.Tip{Rule: "custom-a", Quiet: true, Ask: "What now?", Speech: "Go pull."}
+	if got, ok := instead([]coach.Tip{{Rule: "x", Speech: "Rune."}, silent}); !ok || got.Speech != "Go pull." {
+		t.Errorf("instead = %+v, %v", got, ok)
+	}
+	for _, tip := range []coach.Tip{{Quiet: true, Speech: "off"}, {Ask: "What now?", Speech: "already heard"}, {Quiet: true, Ask: "What now?"}} {
+		if _, ok := instead([]coach.Tip{tip}); ok {
+			t.Errorf("%+v should stay as it is", tip)
+		}
+	}
+}

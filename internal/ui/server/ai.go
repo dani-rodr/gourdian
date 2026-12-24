@@ -111,7 +111,11 @@ func (a *aiState) deathAsked() {
 }
 
 func (s *Server) maybeAskAI(st *gsi.State, matchID string, res coach.Result, set config.Settings) {
-	if !set.AI.Enabled || !st.InMatch() || st.Map.Paused {
+	if !st.InMatch() || st.Map.Paused {
+		return
+	}
+	if !set.AI.Enabled {
+		s.sayInstead(res.Tips, set)
 		return
 	}
 	if s.ai.noticePending.Load() {
@@ -130,10 +134,38 @@ func (s *Server) maybeAskAI(st *gsi.State, matchID string, res coach.Result, set
 	if reason != reasonQuestion {
 		question = ""
 	}
-	if reason != "" {
+	switch {
+	case reason != "":
 		s.ai.deathAsked()
-		s.askAI(reason, question, matchID, set, true)
+		s.askAI(reason, question, matchID, set, true, res.Tips...)
+	case !s.providers.Ready():
+		s.sayInstead(res.Tips, set)
 	}
+}
+
+// instead is the alert that leaves the talking to the coach: silent, with a question.
+func instead(tips []coach.Tip) (coach.Tip, bool) {
+	i := slices.IndexFunc(tips, func(t coach.Tip) bool { return t.Quiet && t.Ask != "" && t.Speech != "" })
+	if i < 0 {
+		return coach.Tip{}, false
+	}
+	return tips[i], true
+}
+
+// sayInstead speaks that alert when the coach can't answer, so a coach that is logged out or
+// down doesn't leave the player in silence.
+func (s *Server) sayInstead(tips []coach.Tip, set config.Settings) {
+	tip, ok := instead(tips)
+	if !ok {
+		return
+	}
+	tip.Quiet = false
+	if set.Voice == config.VoiceSystem && s.speaker != nil && speakable(tip, set.VoiceLevel) {
+		s.speaker.SayIn(set.Language, tip.Speech, tip.SpeechEN, false)
+	} else {
+		s.hub.publish("tip", tip)
+	}
+	s.log.Info("the AI coach can't answer; saying the rule's own line", "rule", tip.Rule)
 }
 
 const reasonQuestion = "one of the player's rules asked you a question"
@@ -180,7 +212,8 @@ func spoken(a prompts.Advice, detail string, unhurried bool) string {
 }
 
 // askAI drops live answers that arrive after the match ended; answers the player asked for are always shown.
-func (s *Server) askAI(reason, question, matchID string, set config.Settings, live bool) bool {
+// behind are the alerts that led to it, one of which is spoken if the coach fails.
+func (s *Server) askAI(reason, question, matchID string, set config.Settings, live bool, behind ...coach.Tip) bool {
 	provider, choice, ok := s.providers.Pick(set.AI.Live, set.AI)
 	if !ok || !s.ai.busy.CompareAndSwap(false, true) {
 		return false
@@ -214,6 +247,10 @@ func (s *Server) askAI(reason, question, matchID string, set config.Settings, li
 		if err != nil {
 			s.log.Warn("AI coach failed", "provider", provider.Info().ID, "err", err)
 			s.providers.Failed(provider, err)
+			// Only while it still fits the moment.
+			if live && time.Since(started) < 30*time.Second {
+				s.sayInstead(behind, set)
+			}
 			return
 		}
 		snap := s.engine.Snapshot(set)

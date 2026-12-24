@@ -94,10 +94,8 @@ func (s *Server) KeepRules(ctx context.Context, shipped []byte, url, guideURL st
 			}
 			if data, err := fetchPack(ctx, guideURL); err != nil {
 				s.log.Info("couldn't look for a newer coaching guide; keeping the one in use", "err", err)
-			} else if s.UseGuide(data) {
-				if err := os.WriteFile(filepath.Join(s.workDir, guideFile), data, 0o644); err != nil {
-					s.log.Warn("couldn't keep the newer coaching guide for the next start", "err", err)
-				}
+			} else {
+				s.keepGuide(data)
 			}
 		}
 		select {
@@ -120,11 +118,23 @@ func (s *Server) waitForMatchEnd(ctx context.Context) bool {
 	return true
 }
 
-func (s *Server) syncPack(data []byte, from string) {
+// keepGuide takes a guide into use and keeps it for the next start, if it is newer.
+func (s *Server) keepGuide(data []byte) bool {
+	if !s.UseGuide(data) {
+		return false
+	}
+	if err := os.WriteFile(filepath.Join(s.workDir, guideFile), data, 0o644); err != nil {
+		s.log.Warn("couldn't keep the newer coaching guide for the next start", "err", err)
+	}
+	return true
+}
+
+// syncPack says whether it changed anything.
+func (s *Server) syncPack(data []byte, from string) bool {
 	pack, err := rules.ParsePack(data)
 	if err != nil {
 		s.log.Warn("coaching rules not updated", "from", from, "err", err)
-		return
+		return false
 	}
 	changed, err := s.rules.SyncPack(pack, s.workDir)
 	if err != nil {
@@ -135,6 +145,7 @@ func (s *Server) syncPack(data []byte, from string) {
 		s.dirty.Store(true)
 		s.log.Info("coaching rules updated", "from", from, "version", pack.Version, "rules", len(pack.Custom))
 	}
+	return changed
 }
 
 func fetchPack(ctx context.Context, url string) ([]byte, error) {

@@ -70,6 +70,7 @@ type Server struct {
 	// What it runs. Close waits for bg, so nothing writes to the data file after it.
 	hub       hub
 	bg        *tasks.Group
+	updates   *updates
 	rec       *sim.Recorder
 	providers *connect.Service
 	targets   *targets.Cache
@@ -104,6 +105,7 @@ func New(cfg *config.Store, engine *coach.Engine, st *stats.Store, data *opendot
 		hub: newHub(log), matches: ingest.Service{Data: data, Stats: st, Log: log},
 		rec: &sim.Recorder{Dir: filepath.Join(workDir, "recordings"), Log: log}}
 	s.bg = tasks.New()
+	s.updates = newUpdates()
 	s.keys = secrets.Open(workDir)
 	s.counters = stratz.New(cacheDir, func() string {
 		key, _ := s.keys.Get(stratzKey)
@@ -221,6 +223,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /img/{path...}", s.handleImage)
 	mux.HandleFunc("POST /api/recording", s.handleRecording)
 	mux.HandleFunc("POST /api/quit", s.handleQuit)
+	mux.HandleFunc("POST /api/updates", s.handleUpdates)
+	mux.HandleFunc("POST /api/updates/install", s.handleInstallUpdate)
 	mux.HandleFunc("POST /api/import", s.handleImport)
 	mux.HandleFunc("GET /api/setup", s.handleSetup)
 	mux.HandleFunc("POST /api/setup/install", s.handleSetupInstall)

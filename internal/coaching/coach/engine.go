@@ -72,6 +72,8 @@ const (
 	// this fast, only warnings and urgent alerts are spoken.
 	hurtDrop  = 8
 	hurtQuiet = 6
+	// Trading hits is what a lane is, so this only counts once the lanes are over.
+	hurtFrom = 600
 
 	// skillAccept is how long an unspent point is warned about before it counts as normal.
 	skillAccept      = 100
@@ -322,7 +324,7 @@ func (e *Engine) Update(s *gsi.State, set config.Settings) Result {
 			}
 		}
 	}
-	if set.QuietInFights && m.hurtAt > 0 && c.Clock-m.hurtAt <= hurtQuiet {
+	if set.QuietInFights && c.Clock >= hurtFrom && m.hurtAt > 0 && c.Clock-m.hurtAt <= hurtQuiet {
 		for i := range c.out {
 			if c.out[i].Severity == Info {
 				c.out[i].Quiet = true

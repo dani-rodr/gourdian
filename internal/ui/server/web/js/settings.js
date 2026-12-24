@@ -213,6 +213,37 @@ $('export-csv').addEventListener('click', async (e) => {
 $('language').addEventListener('change', (e) => saveSettings({ language: e.target.value }));
 $('quiet-fights').addEventListener('change', (e) => saveSettings({ quiet_in_fights: e.target.checked }));
 $('rule-updates').addEventListener('change', (e) => saveSettings({ rule_updates: e.target.checked }));
+const RULES_STATE = {
+  updated: 'New coaching rules are in use.',
+  current: 'Your coaching rules are the newest.',
+  after_match: 'The newest rules are used once this match is over.',
+  failed: "Couldn't look for new rules.",
+};
+$('update-check').addEventListener('click', async (e) => {
+  e.target.disabled = true;
+  $('update-state').textContent = t('Checking…');
+  try {
+    const u = await api('/api/updates', { method: 'POST' });
+    const app = !u.latest ? t("Couldn't look for a new version.")
+      : u.newer ? tp('Version {version} is out.', { version: u.latest })
+        : tp('Version {version} is the newest.', { version: u.running });
+    $('update-state').textContent = `${app} ${t(RULES_STATE[u.rules])}`;
+    $('update-install').hidden = !u.newer;
+    $('update-install').dataset.page = u.can_install ? '' : u.page;
+  } catch (err) { $('update-state').textContent = ''; toast(err.message, true); }
+  e.target.disabled = false;
+});
+$('update-install').addEventListener('click', async (e) => {
+  if (e.target.dataset.page) { window.open(e.target.dataset.page, '_blank', 'noopener'); return; }
+  e.target.disabled = true;
+  $('update-check').disabled = true;
+  $('update-state').textContent = t('Downloading. Gourdian closes and comes back by itself.');
+  try { await api('/api/updates/install', { method: 'POST' }); } catch (err) {
+    $('update-state').textContent = err.message;
+    e.target.disabled = false;
+    $('update-check').disabled = false;
+  }
+});
 $('tilt').addEventListener('change', (e) => saveSettings({ tilt_check: e.target.checked }));
 $('autostart').addEventListener('change', async (e) => {
   try { setSettings(await api('/api/autostart', { method: 'PUT', body: { on: e.target.checked } })); } catch (err) { toast(err.message, true); e.target.checked = !e.target.checked; }
