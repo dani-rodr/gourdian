@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "overrides": {
     "death": {
       "voice": "silent"
@@ -1083,32 +1083,6 @@
       "heroes": [
         31
       ]
-    },
-    {
-      "id": "custom-lane-pull1",
-      "name": "Lane 2:30 pull",
-      "enabled": true,
-      "category": "focus",
-      "roles": [
-        "soft_support",
-        "hard_support"
-      ],
-      "when": {
-        "type": "schedule",
-        "first": 150
-      },
-      "match": "all",
-      "if": [
-        {
-          "field": "alive",
-          "op": "true"
-        }
-      ],
-      "then": {
-        "text": "Pull if the wave is pushing. It resets the lane and denies XP, and if one enemy comes to contest, the other is alone. Ask: does my carry need me right now?",
-        "speech": "Pull if the wave is pushing. It resets the lane.",
-        "severity": "info"
-      }
     },
     {
       "id": "custom-lane-check1",
@@ -4016,6 +3990,370 @@
       "heroes": [
         31
       ]
+    },
+    {
+      "id": "custom-lane-pull-20",
+      "name": "Pull: your carry is safe (x:20)",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 80,
+        "lead": 15,
+        "every": 60,
+        "until": 440
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "alone",
+          "op": "false"
+        },
+        {
+          "field": "enemies_near",
+          "op": "lt",
+          "num": 2
+        },
+        {
+          "field": "hp_pct",
+          "op": "ge",
+          "num": 45
+        }
+      ],
+      "then": {
+        "text": "Pull now: be at the camp before {at}. At most one enemy is close, so your carry can hold the lane, and a pull keeps the wave near your tower. Skip it if the wave is already there",
+        "speech": "Go pull, be there before 20. Your carry can hold one enemy.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-pull-hurt-20",
+      "name": "Pull: too low to trade (x:20)",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 80,
+        "lead": 15,
+        "every": 60,
+        "until": 440
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "alone",
+          "op": "false"
+        },
+        {
+          "field": "enemies_near",
+          "op": "lt",
+          "num": 2
+        },
+        {
+          "field": "hp_pct",
+          "op": "lt",
+          "num": 45
+        }
+      ],
+      "then": {
+        "text": "Pull now: be at the camp before {at}. You are too low to trade, and a pull still helps your carry without costing health",
+        "speech": "Too low to trade. Go pull before 20, it costs no health.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-stay-20",
+      "name": "Stay with your carry (x:20)",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 80,
+        "lead": 15,
+        "every": 60,
+        "until": 440
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "alone",
+          "op": "false"
+        },
+        {
+          "field": "enemies_near",
+          "op": "ge",
+          "num": 2
+        },
+        {
+          "field": "outnumbered",
+          "op": "false"
+        }
+      ],
+      "then": {
+        "text": "Don't pull now: both enemies are close, and your carry would face two alone. Hit whoever steps up, and pull when one of them leaves",
+        "speech": "Don't pull yet. Two enemies are here, so stay with your carry.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-back-20",
+      "name": "Pull, or go back (x:20)",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 80,
+        "lead": 15,
+        "every": 60,
+        "until": 440
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "alone",
+          "op": "true"
+        },
+        {
+          "field": "enemies_near",
+          "op": "lt",
+          "num": 2
+        }
+      ],
+      "then": {
+        "text": "You are away from your carry. Pull before {at} if you are at the camp, otherwise walk back, because your carry is alone",
+        "speech": "Pull before 20, or go back. Your carry is alone.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-pull-50",
+      "name": "Pull: your carry is safe (x:50)",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 110,
+        "lead": 15,
+        "every": 60,
+        "until": 440
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "alone",
+          "op": "false"
+        },
+        {
+          "field": "enemies_near",
+          "op": "lt",
+          "num": 2
+        },
+        {
+          "field": "hp_pct",
+          "op": "ge",
+          "num": 45
+        }
+      ],
+      "then": {
+        "text": "Pull now: be at the camp before {at}. At most one enemy is close, so your carry can hold the lane, and a pull keeps the wave near your tower. Skip it if the wave is already there",
+        "speech": "Go pull, be there before 50. Your carry can hold one enemy.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-pull-hurt-50",
+      "name": "Pull: too low to trade (x:50)",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 110,
+        "lead": 15,
+        "every": 60,
+        "until": 440
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "alone",
+          "op": "false"
+        },
+        {
+          "field": "enemies_near",
+          "op": "lt",
+          "num": 2
+        },
+        {
+          "field": "hp_pct",
+          "op": "lt",
+          "num": 45
+        }
+      ],
+      "then": {
+        "text": "Pull now: be at the camp before {at}. You are too low to trade, and a pull still helps your carry without costing health",
+        "speech": "Too low to trade. Go pull before 50, it costs no health.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-stay-50",
+      "name": "Stay with your carry (x:50)",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 110,
+        "lead": 15,
+        "every": 60,
+        "until": 440
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "alone",
+          "op": "false"
+        },
+        {
+          "field": "enemies_near",
+          "op": "ge",
+          "num": 2
+        },
+        {
+          "field": "outnumbered",
+          "op": "false"
+        }
+      ],
+      "then": {
+        "text": "Don't pull now: both enemies are close, and your carry would face two alone. Hit whoever steps up, and pull when one of them leaves",
+        "speech": "Don't pull yet. Two enemies are here, so stay with your carry.",
+        "severity": "info"
+      }
+    },
+    {
+      "id": "custom-lane-back-50",
+      "name": "Pull, or go back (x:50)",
+      "enabled": true,
+      "category": "focus",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "schedule",
+        "first": 110,
+        "lead": 15,
+        "every": 60,
+        "until": 440
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "alone",
+          "op": "true"
+        },
+        {
+          "field": "enemies_near",
+          "op": "lt",
+          "num": 2
+        }
+      ],
+      "then": {
+        "text": "You are away from your carry. Pull before {at} if you are at the camp, otherwise walk back, because your carry is alone",
+        "speech": "Pull before 50, or go back. Your carry is alone.",
+        "severity": "info"
+      }
     }
   ]
 }
