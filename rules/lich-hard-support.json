@@ -1,6 +1,15 @@
 {
-  "version": 1,
+  "version": 3,
   "overrides": {
+    "death": {
+      "voice": "silent"
+    },
+    "water_runes": {
+      "voice": "silent"
+    },
+    "power_runes_near": {
+      "voice": "silent"
+    },
     "power_runes": {
       "roles": [
         "mid",
@@ -1098,6 +1107,11 @@
         {
           "field": "alive",
           "op": "true"
+        },
+        {
+          "field": "hp_pct",
+          "op": "ge",
+          "num": 40
         }
       ],
       "then": {
@@ -1135,7 +1149,7 @@
     },
     {
       "id": "custom-lane-lvl2",
-      "name": "Lane 2:00 creep count",
+      "name": "Lane 2:00 level 2 danger",
       "enabled": true,
       "category": "focus",
       "roles": [
@@ -1151,14 +1165,22 @@
         {
           "field": "alive",
           "op": "true"
+        },
+        {
+          "field": "hp_pct",
+          "op": "ge",
+          "num": 40
         }
       ],
       "then": {
-        "text": "Fight when you have more creeps, especially ranged ones, because early creep damage decides trades. Ask: whose wave is bigger?",
-        "speech": "Fight when you have more creeps. Their damage decides early trades.",
+        "text": "Level 2 is when they try to kill you: in five games by top Lich players, four of them died between 2:14 and 2:54. Stay behind your carry, and fight only when you have more creeps, because early creep damage decides trades",
+        "speech": "Level two. They can kill you now. Only fight with more creeps.",
         "severity": "info",
         "ask": "It is 2 minutes in. Should I trade harder, pull, or play safe right now, and why?"
-      }
+      },
+      "heroes": [
+        31
+      ]
     },
     {
       "id": "custom-lane-pull1",
@@ -1213,6 +1235,50 @@
       }
     },
     {
+      "id": "custom-lane-low",
+      "name": "Too low to trade",
+      "enabled": true,
+      "category": "survival",
+      "roles": [
+        "soft_support",
+        "hard_support"
+      ],
+      "when": {
+        "type": "state",
+        "for": 4
+      },
+      "match": "all",
+      "if": [
+        {
+          "field": "hp_pct",
+          "op": "between",
+          "num": 26,
+          "num2": 39
+        },
+        {
+          "field": "near_fountain",
+          "op": "false"
+        },
+        {
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "clock",
+          "op": "between",
+          "num": 60,
+          "num2": 540
+        }
+      ],
+      "then": {
+        "text": "Too low to trade. Eat regen behind your carry, or pull, because a pull costs no health. Come back above half",
+        "speech": "Too low to trade. Regen, or go pull.",
+        "severity": "warn"
+      },
+      "cooldown": 90,
+      "max": 3
+    },
+    {
       "id": "custom-lane-cool",
       "name": "Lane 3:30 cooldowns",
       "enabled": true,
@@ -1230,6 +1296,11 @@
         {
           "field": "alive",
           "op": "true"
+        },
+        {
+          "field": "hp_pct",
+          "op": "ge",
+          "num": 40
         }
       ],
       "then": {
@@ -1338,10 +1409,13 @@
         }
       ],
       "then": {
-        "text": "Stay with your carry. In the five ranked wins I studied, the top support went for the 6:00 rune only once. Go only if a teammate comes, you are healthy, and your carry is safe",
+        "text": "Stay with your carry. In 11 ranked games by top Lich players, he went to the river around the 6:00 rune in only three. Go only if a teammate comes, you are healthy, and your carry is safe",
         "speech": "Stay with your carry. Only go river if a teammate comes too.",
         "severity": "info"
-      }
+      },
+      "heroes": [
+        31
+      ]
     },
     {
       "id": "custom-lane-six-axe",
@@ -1679,7 +1753,7 @@
     },
     {
       "id": "custom-lane-leave",
-      "name": "Lane 7:00 shrine, then lane",
+      "name": "Lane 7:00 shrine, then decide",
       "enabled": true,
       "category": "focus",
       "roles": [
@@ -1698,9 +1772,10 @@
         }
       ],
       "then": {
-        "text": "Take the Wisdom Shrine if it is safe, then return to your carry until about 9:00. The XP gets you to 6 sooner. Is the lane lost? Then stop defending it, and win another lane with your other support",
-        "speech": "Take the shrine if it's safe, then stay with your carry until nine.",
-        "severity": "info"
+        "text": "Take your own Wisdom Shrine if it is safe, not theirs. Then decide: is your carry safe alone, and is there a fight or a tower to join? Top Lich players left at anything from 5:00 to 10:00, most often around 7:00, so go when there is something to do, not by the clock",
+        "speech": "Take your own shrine if it's safe. Then decide: stay, or go where you're needed?",
+        "severity": "info",
+        "ask": "It is 7 minutes in. Should I stay with my carry or leave the lane now, and if I leave, where do I go first?"
       },
       "heroes": [
         1,
@@ -1879,7 +1954,7 @@
         }
       ],
       "then": {
-        "text": "Get ready to fight. In all nine support wins I studied, he was in on a kill between 8:40 and 10:15, when first ultimates come up. Go beside whoever has theirs",
+        "text": "Get ready to fight. In all 15 Lich games I studied, he was in on a kill between 8:20 and 10:15, when first ultimates come up. Go beside whoever has theirs",
         "speech": "Your fight window starts now. Go beside whoever has their ultimate.",
         "severity": "info"
       },
@@ -2034,8 +2109,8 @@
         }
       ],
       "then": {
-        "text": "Lane is over for you. By 10:00 the top support had left his carry in all five ranked wins I studied, because he adds more in fights, wards and stacks than by sharing XP",
-        "speech": "Time to leave lane. Move with your strongest teammate.",
+        "text": "If you are still in lane, it is time to go. In 11 ranked games by top Lich players, most had already left, because he adds more in fights, wards and stacks than by sharing XP",
+        "speech": "Still in lane? Time to go. Move with your strongest teammate.",
         "severity": "info",
         "ask": "My laning is ending. Which teammate or lane should I go to now, and what do I do there first?"
       },
@@ -2936,7 +3011,7 @@
       ],
       "when": {
         "type": "schedule",
-        "first": 1080,
+        "first": 1200,
         "lead": 90
       },
       "match": "all",
@@ -3206,59 +3281,67 @@
       }
     },
     {
-      "id": "custom-lane-enemy-nyx_assassin",
-      "name": "Nyx Assassin: Eul's Scepter timing",
+      "id": "custom-lane-ask-zone",
+      "name": "Ask: Lane plan (low health)",
       "enabled": true,
-      "category": "timing",
+      "category": "focus",
       "roles": [
         "soft_support",
         "hard_support"
       ],
       "when": {
         "type": "schedule",
-        "first": 1260,
-        "lead": 90
+        "first": 60
       },
       "match": "all",
       "if": [
         {
-          "field": "enemy_has",
-          "op": "true",
-          "arg": "nyx_assassin"
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "hp_pct",
+          "op": "lt",
+          "num": 40
         }
       ],
       "then": {
-        "text": "Nyx Assassin Eul's Scepter usually comes around {at}, sometimes sooner. Carry detection, and don't walk alone",
-        "speech": "Nyx Yules soon. Carry detection.",
-        "severity": "info"
+        "text": "Lane plan: the coach is looking",
+        "severity": "info",
+        "silent": true,
+        "ask": "Give me the plan for my lane against the enemies I am laning against now: who do I hit first, what must I respect, and when do we win a fight?"
       }
     },
     {
-      "id": "custom-lane-enemy-spirit_breaker",
-      "name": "Spirit Breaker: Shadow Blade timing",
+      "id": "custom-lane-ask-lvl2",
+      "name": "Ask: Trade or pull (low health)",
       "enabled": true,
-      "category": "timing",
+      "category": "focus",
       "roles": [
         "soft_support",
         "hard_support"
       ],
       "when": {
         "type": "schedule",
-        "first": 1440,
-        "lead": 90
+        "first": 120
       },
       "match": "all",
       "if": [
         {
-          "field": "enemy_has",
-          "op": "true",
-          "arg": "spirit_breaker"
+          "field": "alive",
+          "op": "true"
+        },
+        {
+          "field": "hp_pct",
+          "op": "lt",
+          "num": 40
         }
       ],
       "then": {
-        "text": "Spirit Breaker Shadow Blade usually comes around {at}, sometimes sooner. Carry detection, and don't walk alone",
-        "speech": "Bara Shadow Blade soon. Carry detection.",
-        "severity": "warn"
+        "text": "Trade or pull: the coach is looking",
+        "severity": "info",
+        "silent": true,
+        "ask": "It is 2 minutes in. Should I trade harder, pull, or play safe right now, and why?"
       }
     },
     {
@@ -3532,7 +3615,7 @@
         }
       ],
       "then": {
-        "text": "Take the Wisdom Shrine if it is safe, then start moving. In all four top Pugna games he was mostly away from his carry from 7:00, two minutes earlier than Lich, because Nether Blast is worth more on towers and in fights",
+        "text": "Take your own Wisdom Shrine if it is safe, not theirs, then start moving. In all four top Pugna games he was mostly away from his carry from 7:00, two minutes earlier than Lich, because Nether Blast is worth more on towers and in fights",
         "speech": "Take the shrine if it's safe, then leave lane. Pugna moves early.",
         "severity": "info",
         "ask": "I am leaving my lane now. Which teammate, lane or tower should I go to, and what do I do there first?"
@@ -3686,7 +3769,7 @@
         {
           "field": "clock",
           "op": "ge",
-          "num": 600
+          "num": 90
         }
       ],
       "then": {
@@ -3695,7 +3778,7 @@
         "severity": "warn"
       },
       "cooldown": 75,
-      "max": 8
+      "max": 10
     },
     {
       "id": "custom-lane-item",
@@ -3742,8 +3825,8 @@
       "max": 6
     },
     {
-      "id": "custom-lane-alone",
-      "name": "You are alone",
+      "id": "custom-lane-hurt",
+      "name": "Hurt with enemies close",
       "enabled": true,
       "category": "survival",
       "roles": [
@@ -3752,17 +3835,32 @@
       ],
       "when": {
         "type": "state",
-        "for": 12
+        "for": 2
       },
       "match": "all",
       "if": [
         {
-          "field": "alone",
-          "op": "true"
+          "field": "enemies_near",
+          "op": "ge",
+          "num": 2
+        },
+        {
+          "field": "hp_pct",
+          "op": "between",
+          "num": 26,
+          "num2": 59
+        },
+        {
+          "field": "outnumbered",
+          "op": "false"
         },
         {
           "field": "near_fountain",
           "op": "false"
+        },
+        {
+          "field": "alive",
+          "op": "true"
         },
         {
           "field": "clock",
@@ -3771,12 +3869,12 @@
         }
       ],
       "then": {
-        "text": "Nobody is near you. Finish what you came for, then go where a teammate can reach you, because a lone support is a free kill",
-        "speech": "You're alone. Finish up and go back to a teammate.",
-        "severity": "info"
+        "text": "Two or more enemies are close and you are hurt. Leave now, even if the fight looks good: a dead support can't save anyone",
+        "speech": "You're hurt and they're close. Leave now.",
+        "severity": "warn"
       },
-      "cooldown": 240,
-      "max": 4
+      "cooldown": 75,
+      "max": 8
     }
   ]
 }
